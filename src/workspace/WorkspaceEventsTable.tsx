@@ -101,8 +101,10 @@ export function WorkspaceEventsTable({
         id: ev.id,
         type: normType,
         typeLabel: EVENT_STYLES[normType].label,
-        vesselName: vessel?.name ?? ev.vesselIds?.[0] ?? 'Unnamed vessel',
-        flag: vessel?.flag ?? 'N/A',
+        vesselName:
+          vessel?.name ||
+          (vessel?.mmsi ? `Vessel ${vessel.mmsi}` : ev.vesselIds?.[0]?.slice(0, 10) || 'Unknown vessel'),
+        flag: vessel?.flag || 'N/A',
         startUtc: formatUtcTimestamp(ev.start),
         duration:
           typeof ev.durationHours === 'number' ? formatDurationHours(ev.durationHours) : 'N/A',
@@ -194,12 +196,16 @@ export function WorkspaceEventsTable({
   return (
     <div className="space-y-3">
       {/* Event type filter chips */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter results by event type">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div
+          className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          role="group"
+          aria-label="Filter results by event type"
+        >
           <button
             type="button"
             onClick={() => setEventTypeFilter('all')}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
+            className={`shrink-0 cursor-pointer rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
               eventTypeFilter === 'all'
                 ? 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)]'
                 : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
@@ -212,7 +218,7 @@ export function WorkspaceEventsTable({
               key={type}
               type="button"
               onClick={() => setEventTypeFilter(type)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
                 eventTypeFilter === type
                   ? 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)]'
                   : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
@@ -224,9 +230,12 @@ export function WorkspaceEventsTable({
           ))}
         </div>
 
-        <span className="text-[12px] font-semibold text-[var(--ink-500)] tabular-nums">
-          Showing {rowsData.length} rows
-        </span>
+        <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--ink-500)] tabular-nums">
+          <span>Showing {rowsData.length} rows</span>
+          <span className="text-[11px] font-normal text-[var(--ink-500)] sm:hidden">
+            Swipe table &rarr;
+          </span>
+        </div>
       </div>
 
       {/* Virtualized TanStack Table */}

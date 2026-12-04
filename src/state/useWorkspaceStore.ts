@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import type { AskAnswerData, BriefingData } from '../services/types'
 
 export interface ChatTurn {
@@ -33,6 +34,7 @@ interface WorkspaceState {
   toggleSidebar: () => void
   startNewChat: () => void
   selectSession: (sessionId: string) => void
+  deleteSession: (sessionId: string) => void
   appendPendingTurn: (question: string) => { sessionId: string; turnId: string }
   resolveTurnSuccess: (sessionId: string, turnId: string, answer: AskAnswerData) => void
   resolveTurnError: (sessionId: string, turnId: string, errorMessage: string) => void
@@ -44,108 +46,128 @@ interface WorkspaceState {
   setBriefingModalOpen: (open: boolean) => void
 }
 
-export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
-  sidebarOpen: true,
-  sessions: [],
-  activeSessionId: null,
-  selectedEventId: null,
-  hoveredEventId: null,
-  activeTab: 'map',
-  eventTypeFilter: 'all',
-  activeBriefing: null,
-  briefingModalOpen: false,
+const MAX_STORED_SESSIONS = 25
 
-  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
-  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
-
-  startNewChat: () =>
-    set({
+export const useWorkspaceStore = create<WorkspaceState>()(
+  persist(
+    (set, get) => ({
+      sidebarOpen: true,
+      sessions: [],
       activeSessionId: null,
       selectedEventId: null,
       hoveredEventId: null,
-      eventTypeFilter: 'all',
       activeTab: 'map',
-    }),
-
-  selectSession: (sessionId) =>
-    set({
-      activeSessionId: sessionId,
-      selectedEventId: null,
-      hoveredEventId: null,
       eventTypeFilter: 'all',
+      activeBriefing: null,
+      briefingModalOpen: false,
+
+      setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
+      toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+
+      startNewChat: () =>
+        set({
+          activeSessionId: null,
+          selectedEventId: null,
+          hoveredEventId: null,
+          eventTypeFilter: 'all',
+          activeTab: 'map',
+        }),
+
+      selectSession: (sessionId) =>
+        set({
+          activeSessionId: sessionId,
+          selectedEventId: null,
+          hoveredEventId: null,
+          eventTypeFilter: 'all',
+        }),
+
+      deleteSession: (sessionId) =>
+        set((state) => ({
+          sessions: state.sessions.filter((s) => s.id !== sessionId),
+          activeSessionId:
+            state.activeSessionId === sessionId ? null : state.activeSessionId,
+        })),
+
+      appendPendingTurn: (question) => {
+        const now = new Date().toISOString()
+        const turnId = `turn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+        const existingId = get().activeSessionId
+
+        if (existingId) {
+          set((state) => ({
+            sessions: state.sessions.map((s) =>
+              s.id === existingId
+                ? {
+                    ...s,
+                    updatedAt: now,
+                    turns: [...s.turns, { id: turnId, question, createdAt: now }],
+                  }
+                : s,
+            ),
+          }))
+          return { sessionId: existingId, turnId }
+        }
+
+        const sessionId = `chat-${Date.now()}`
+        const title = question.length > 44 ? `${question.slice(0, 44).trim()}…` : question
+        const newSession: ChatSession = {
+          id: sessionId,
+          title,
+          updatedAt: now,
+          turns: [{ id: turnId, question, createdAt: now }],
+        }
+
+        set((state) => ({
+          activeSessionId: sessionId,
+          sessions: [newSession, ...state.sessions].slice(0, MAX_STORED_SESSIONS),
+        }))
+
+        return { sessionId, turnId }
+      },
+
+      resolveTurnSuccess: (sessionId, turnId, answer) =>
+        set((state) => ({
+          selectedEventId: answer.events?.[0]?.id ?? null,
+          sessions: state.sessions.map((s) =>
+            s.id === sessionId
+              ? {
+                  ...s,
+                  updatedAt: new Date().toISOString(),
+                  turns: s.turns.map((t) =>
+                    t.id === turnId ? { ...t, answer, error: undefined } : t,
+                  ),
+                }
+              : s,
+          ),
+        })),
+
+      resolveTurnError: (sessionId, turnId, errorMessage) =>
+        set((state) => ({
+          sessions: state.sessions.map((s) =>
+            s.id === sessionId
+              ? {
+                  ...s,
+                  turns: s.turns.map((t) =>
+                    t.id === turnId ? { ...t, error: errorMessage } : t,
+                  ),
+                }
+              : s,
+          ),
+        })),
+
+      setSelectedEventId: (selectedEventId) => set({ selectedEventId }),
+      setHoveredEventId: (hoveredEventId) => set({ hoveredEventId }),
+      setActiveTab: (activeTab) => set({ activeTab }),
+      setEventTypeFilter: (eventTypeFilter) => set({ eventTypeFilter }),
+      openBriefing: (activeBriefing) => set({ activeBriefing, briefingModalOpen: true }),
+      setBriefingModalOpen: (briefingModalOpen) => set({ briefingModalOpen }),
     }),
-
-  appendPendingTurn: (question) => {
-    const now = new Date().toISOString()
-    const turnId = `turn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-    const existingId = get().activeSessionId
-
-    if (existingId) {
-      set((state) => ({
-        sessions: state.sessions.map((s) =>
-          s.id === existingId
-            ? {
-                ...s,
-                updatedAt: now,
-                turns: [...s.turns, { id: turnId, question, createdAt: now }],
-              }
-            : s,
-        ),
-      }))
-      return { sessionId: existingId, turnId }
-    }
-
-    const sessionId = `chat-${Date.now()}`
-    const title = question.length > 44 ? `${question.slice(0, 44).trim()}…` : question
-    const newSession: ChatSession = {
-      id: sessionId,
-      title,
-      updatedAt: now,
-      turns: [{ id: turnId, question, createdAt: now }],
-    }
-
-    set((state) => ({
-      activeSessionId: sessionId,
-      sessions: [newSession, ...state.sessions],
-    }))
-
-    return { sessionId, turnId }
-  },
-
-  resolveTurnSuccess: (sessionId, turnId, answer) =>
-    set((state) => ({
-      selectedEventId: answer.events?.[0]?.id ?? null,
-      sessions: state.sessions.map((s) =>
-        s.id === sessionId
-          ? {
-              ...s,
-              updatedAt: new Date().toISOString(),
-              turns: s.turns.map((t) =>
-                t.id === turnId ? { ...t, answer, error: undefined } : t,
-              ),
-            }
-          : s,
-      ),
-    })),
-
-  resolveTurnError: (sessionId, turnId, errorMessage) =>
-    set((state) => ({
-      sessions: state.sessions.map((s) =>
-        s.id === sessionId
-          ? {
-              ...s,
-              turns: s.turns.map((t) =>
-                t.id === turnId ? { ...t, error: errorMessage } : t,
-              ),
-            }
-          : s,
-      ),
-    })),
-
-  setSelectedEventId: (selectedEventId) => set({ selectedEventId }),
-  setHoveredEventId: (hoveredEventId) => set({ hoveredEventId }),
-  setActiveTab: (activeTab) => set({ activeTab }),
-  setEventTypeFilter: (eventTypeFilter) => set({ eventTypeFilter }),
-  openBriefing: (activeBriefing) => set({ activeBriefing, briefingModalOpen: true }),
-  setBriefingModalOpen: (briefingModalOpen) => set({ briefingModalOpen }),
-}))
+    {
+      name: 'poseidon-recent-chats',
+      partialize: (state) => ({
+        sessions: state.sessions,
+        activeSessionId: state.activeSessionId,
+      }),
+    },
+  ),
+)

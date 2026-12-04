@@ -12,7 +12,7 @@ import { BriefingModal } from './BriefingModal'
 const STARTER_PROMPTS = [
   {
     icon: ICONS.ship,
-    label: 'Which ships turned off their tracker in Nigerian waters in the last 90 days?',
+    label: 'Which vessels switched off AIS inside our EEZ in the last 90 days?',
   },
   {
     icon: ICONS.radar,
@@ -24,7 +24,7 @@ const STARTER_PROMPTS = [
   },
   {
     icon: ICONS.anchor,
-    label: 'Which vessels were stopping far offshore in the last 30 days?',
+    label: 'Which vessels were loitering far offshore in the last 30 days?',
   },
 ]
 
@@ -36,6 +36,8 @@ export function WorkspacePage() {
   const activeSessionId = useWorkspaceStore((s) => s.activeSessionId)
   const startNewChat = useWorkspaceStore((s) => s.startNewChat)
   const selectSession = useWorkspaceStore((s) => s.selectSession)
+  const deleteSession = useWorkspaceStore((s) => s.deleteSession)
+  const setActiveTab = useWorkspaceStore((s) => s.setActiveTab)
   const appendPendingTurn = useWorkspaceStore((s) => s.appendPendingTurn)
   const resolveTurnSuccess = useWorkspaceStore((s) => s.resolveTurnSuccess)
   const resolveTurnError = useWorkspaceStore((s) => s.resolveTurnError)
@@ -50,7 +52,7 @@ export function WorkspacePage() {
     .reverse()
     .find((t) => t.answer?.id)?.answer?.id
 
-  // Auto-collapse sidebar on mobile viewports
+  // Start collapsed into icon rail on narrow screens
   useEffect(() => {
     if (window.innerWidth < 1024) {
       setSidebarOpen(false)
@@ -81,7 +83,10 @@ export function WorkspacePage() {
       resolveTurnError(
         sessionId,
         turnId,
-        getApiErrorMessage(err, 'Could not reach the Poseidon server. Check your connection and retry.'),
+        getApiErrorMessage(
+          err,
+          'Could not reach the Poseidon server. Check your connection and retry.',
+        ),
       )
     }
   }
@@ -91,142 +96,248 @@ export function WorkspacePage() {
     void submitQuestion(input)
   }
 
+  const handleSelectSession = (id: string) => {
+    selectSession(id)
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
+  }
+
+  const handleStartNewChat = () => {
+    startNewChat()
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
+  }
+
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-[var(--blue-50)] text-[var(--ink-900)]">
-      {/* Mobile Sidebar Backdrop */}
+    <div className="relative flex h-dvh w-full overflow-hidden bg-[var(--blue-50)] text-[var(--ink-900)]">
+      {/* Mobile-only subtle tap-to-close scrim when sidebar is expanded (no blur) */}
       {sidebarOpen && (
         <div
           aria-hidden="true"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-[var(--navy-900)]/55 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-[var(--navy-900)]/25 md:hidden"
         />
       )}
 
-      {/* LEFT CHATGPT-STYLE SIDEBAR (Poseidon Deep Navy) */}
+      {/* LEFT COLLAPSIBLE RAIL / SIDEBAR — overlays cleanly on phones, shifts whole app on tablet/desktop */}
       <aside
         aria-label="Workspace navigation"
-        className={`fixed inset-y-0 left-0 z-40 flex w-[268px] shrink-0 flex-col justify-between border-r border-[var(--white)]/12 bg-[var(--navy-900)] text-[var(--blue-100)] transition-transform duration-200 lg:static ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:hidden'
+        className={`flex h-full shrink-0 flex-col justify-between border-r border-[var(--white)]/12 bg-[var(--navy-900)] text-[var(--blue-100)] transition-[width] duration-200 ease-out ${
+          sidebarOpen
+            ? 'fixed inset-y-0 left-0 z-40 w-[264px] max-w-[82vw] shadow-[var(--shadow-float)] md:static md:z-auto md:w-[256px] md:shadow-none'
+            : 'w-[48px] sm:w-[60px]'
         }`}
       >
         <div className="flex flex-1 flex-col overflow-hidden">
-          {/* Sidebar Header */}
-          <div className="flex h-14 items-center justify-between px-4">
-            <Link to="/" aria-label="Poseidon home" className="rounded-lg">
-              <LogoLockup variant="dark" size={24} />
-            </Link>
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              aria-label="Close sidebar"
-              className="cursor-pointer rounded-lg p-1.5 text-[var(--blue-300)] hover:bg-[var(--white)]/10 hover:text-[var(--white)]"
-            >
-              <Icon icon={ICONS.x} width={18} height={18} aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* Primary Sidebar Actions */}
-          <div className="space-y-1 px-3 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                startNewChat()
-                if (window.innerWidth < 1024) setSidebarOpen(false)
-              }}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] bg-[var(--white)]/10 px-3 py-2.5 text-[14px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--white)]/18"
-            >
-              <Icon icon={ICONS.search} width={16} height={16} aria-hidden="true" />
-              New chat
-            </button>
-
-            <Link
-              to="/"
-              className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)]"
-            >
-              <Icon icon={ICONS.compass} width={16} height={16} aria-hidden="true" />
-              Landing page
-            </Link>
-          </div>
-
-          {/* Recent Chats List */}
-          <div className="mt-6 flex-1 overflow-y-auto px-3 pb-4">
-            <p className="px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--blue-300)]/70">
-              Recent chats
-            </p>
-            {sessions.length === 0 ? (
-              <p className="mt-2 px-3 text-[12px] text-[var(--blue-300)]/60">
-                Your maritime questions will appear here.
-              </p>
+          {/* Top Brand + Sidebar Toggle Row */}
+          <div
+            className={`flex h-14 items-center ${
+              sidebarOpen ? 'justify-between px-3.5' : 'justify-center px-2'
+            }`}
+          >
+            {sidebarOpen ? (
+              <>
+                <Link to="/" aria-label="Poseidon home" className="rounded-lg">
+                  <LogoLockup variant="dark" size={23} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  title="Close sidebar"
+                  aria-label="Close sidebar"
+                  className="cursor-pointer rounded-lg p-1.5 text-[var(--blue-300)] transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)]"
+                >
+                  <Icon icon={ICONS.x} width={18} height={18} aria-hidden="true" />
+                </button>
+              </>
             ) : (
-              <ul className="mt-2 space-y-1">
-                {sessions.map((session) => {
-                  const isActive = session.id === activeSessionId
-                  return (
-                    <li key={session.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          selectSession(session.id)
-                          if (window.innerWidth < 1024) setSidebarOpen(false)
-                        }}
-                        className={`w-full cursor-pointer truncate rounded-[10px] px-3 py-2 text-left text-[13px] font-medium transition-colors ${
-                          isActive
-                            ? 'bg-[var(--blue-600)] text-[var(--white)]'
-                            : 'text-[var(--blue-100)]/85 hover:bg-[var(--white)]/10 hover:text-[var(--white)]'
-                        }`}
-                      >
-                        {session.title}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
+              <Link
+                to="/"
+                title="Poseidon home"
+                aria-label="Poseidon home"
+                className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-[var(--white)]/10"
+              >
+                <LogoMark size={24} variant="white" />
+              </Link>
             )}
           </div>
-        </div>
 
-        {/* Sidebar Footer (Open Access — No Auth Required) */}
-        <div className="border-t border-[var(--white)]/12 p-3">
-          <div className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--blue-600)] text-[12px] font-bold text-[var(--white)]">
-              <LogoMark size={18} variant="white" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold text-[var(--white)]">Open Access</p>
-              <p className="truncate font-mono text-[11px] text-[var(--blue-300)]">
-                All times UTC
-              </p>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* MAIN CHAT AREA */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--blue-200)] bg-[var(--white)] px-4">
-          <div className="flex items-center gap-2.5">
+          {/* Primary Navigation Icons / Labels */}
+          <nav aria-label="Workspace actions" className="mt-1 flex flex-col gap-1 px-1.5 sm:px-2">
             {!sidebarOpen && (
               <button
                 type="button"
                 onClick={toggleSidebar}
+                title="Open sidebar"
                 aria-label="Open sidebar"
-                className="cursor-pointer rounded-lg p-2 text-[var(--navy-700)] hover:bg-[var(--blue-100)]"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center self-center rounded-[10px] text-[var(--blue-300)] transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] sm:h-10 sm:w-10"
               >
-                <Icon icon={ICONS.menu} width={20} height={20} aria-hidden="true" />
+                <Icon icon={ICONS.menu} width={18} height={18} aria-hidden="true" />
               </button>
             )}
-            <span className="text-[15px] font-bold text-[var(--navy-900)]">Poseidon</span>
+            <button
+              type="button"
+              onClick={handleStartNewChat}
+              title="New chat"
+              aria-label="New chat"
+              className={`flex cursor-pointer items-center rounded-[10px] bg-[var(--white)]/12 text-[14px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--white)]/20 ${
+                sidebarOpen ? 'gap-3 px-3 py-2.5' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+              }`}
+            >
+              <Icon icon={ICONS.search} width={17} height={17} className="shrink-0" aria-hidden="true" />
+              {sidebarOpen && <span className="truncate">New chat</span>}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('map')
+                if (window.innerWidth < 768) setSidebarOpen(false)
+              }}
+              title="Map view"
+              aria-label="Map view"
+              className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
+                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+              }`}
+            >
+              <Icon icon={ICONS.mapPin} width={17} height={17} className="shrink-0" aria-hidden="true" />
+              {sidebarOpen && <span className="truncate">Map view</span>}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('table')
+                if (window.innerWidth < 768) setSidebarOpen(false)
+              }}
+              title="Vessel results"
+              aria-label="Vessel results"
+              className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
+                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+              }`}
+            >
+              <Icon icon={ICONS.ship} width={17} height={17} className="shrink-0" aria-hidden="true" />
+              {sidebarOpen && <span className="truncate">Vessel results</span>}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('sources')
+                if (window.innerWidth < 768) setSidebarOpen(false)
+              }}
+              title="Sources & rules"
+              aria-label="Sources & rules"
+              className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
+                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+              }`}
+            >
+              <Icon icon={ICONS.database} width={17} height={17} className="shrink-0" aria-hidden="true" />
+              {sidebarOpen && <span className="truncate">Sources &amp; rules</span>}
+            </button>
+
+            <Link
+              to="/"
+              title="Landing page"
+              aria-label="Landing page"
+              className={`flex items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
+                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+              }`}
+            >
+              <Icon icon={ICONS.compass} width={17} height={17} className="shrink-0" aria-hidden="true" />
+              {sidebarOpen && <span className="truncate">Landing page</span>}
+            </Link>
+          </nav>
+
+          {/* Recent Chats (visible when sidebar is expanded) */}
+          {sidebarOpen && (
+            <div className="mt-6 flex-1 overflow-y-auto px-2.5 pb-4">
+              <p className="px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--blue-300)]/70">
+                Recent chats
+              </p>
+              {sessions.length === 0 ? (
+                <p className="mt-2 px-2.5 text-[12px] text-[var(--blue-300)]/60">
+                  Your maritime questions will appear here.
+                </p>
+              ) : (
+                <ul className="mt-2 space-y-1">
+                  {sessions.map((session) => {
+                    const isActive = session.id === activeSessionId
+                    return (
+                      <li key={session.id} className="group relative flex items-center">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectSession(session.id)}
+                          className={`w-full cursor-pointer truncate rounded-[10px] py-2 pl-2.5 pr-8 text-left text-[13px] font-medium transition-colors ${
+                            isActive
+                              ? 'bg-[var(--blue-600)] text-[var(--white)]'
+                              : 'text-[var(--blue-100)]/85 hover:bg-[var(--white)]/10 hover:text-[var(--white)]'
+                          }`}
+                        >
+                          {session.title}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            deleteSession(session.id)
+                          }}
+                          title="Delete chat"
+                          aria-label={`Delete chat ${session.title}`}
+                          className="absolute right-1.5 cursor-pointer rounded p-1 text-[var(--blue-300)] opacity-0 transition-opacity hover:bg-[var(--white)]/15 hover:text-[var(--white)] group-hover:opacity-100 focus:opacity-100"
+                        >
+                          <Icon icon={ICONS.x} width={13} height={13} aria-hidden="true" />
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Profile / Status Pill */}
+        <div className="border-t border-[var(--white)]/12 p-2.5">
+          <div
+            className={`flex items-center rounded-[10px] ${
+              sidebarOpen ? 'gap-2.5 px-2 py-1.5' : 'justify-center py-1'
+            }`}
+            title="Open Access · All times UTC"
+          >
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--blue-600)] text-[11px] font-extrabold text-[var(--white)]">
+              PO
+            </span>
+            {sidebarOpen && (
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-bold text-[var(--white)]">Open Access</p>
+                <p className="truncate font-mono text-[11px] text-[var(--blue-300)]">
+                  All times UTC
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* MAIN CHAT AREA (shifts cleanly beside the rail/sidebar) */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Bar */}
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--blue-200)] bg-[var(--white)] px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-[15px] font-bold text-[var(--navy-900)]">Poseidon</span>
             <span className="hidden rounded-full bg-[var(--blue-100)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--navy-700)] sm:inline-flex">
               Nigerian Waters
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={startNewChat}
-              className="cursor-pointer rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] hover:bg-[var(--blue-100)]"
+              onClick={handleStartNewChat}
+              className="cursor-pointer rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] hover:bg-[var(--blue-100)] sm:px-3.5"
             >
               New chat
             </button>
@@ -235,13 +346,13 @@ export function WorkspacePage() {
 
         {/* Empty ChatGPT-Style Welcome Stage OR Active Conversation */}
         {!activeSession ? (
-          <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-10">
+          <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-3 py-6 sm:px-6 sm:py-10">
             <div className="w-full max-w-2xl">
               <div className="text-center">
-                <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)]">
-                  <LogoMark size={28} variant="blue" />
+                <div className="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)] sm:mb-4 sm:h-12 sm:w-12">
+                  <LogoMark size={26} variant="blue" />
                 </div>
-                <h1 className="text-[28px] font-extrabold tracking-[-0.02em] text-[var(--navy-900)] sm:text-[34px]">
+                <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-[var(--navy-900)] sm:text-[34px]">
                   Where should we begin?
                 </h1>
               </div>
@@ -249,7 +360,7 @@ export function WorkspacePage() {
               {/* Centered ChatGPT-Style Pill Composer */}
               <form
                 onSubmit={handleFormSubmit}
-                className="mt-7 flex items-center gap-2 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-2 pl-5 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)]"
+                className="mt-5 flex items-center gap-2 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)] sm:mt-7 sm:p-2 sm:pl-5"
               >
                 <input
                   type="text"
@@ -263,26 +374,26 @@ export function WorkspacePage() {
                   type="submit"
                   disabled={!input.trim() || askIsPending}
                   aria-label="Send question"
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
                 >
                   <Icon icon={ICONS.arrowRight} width={18} height={18} aria-hidden="true" />
                 </button>
               </form>
 
-              {/* Starter Prompt List (matching ChatGPT screenshot layout) */}
-              <ul className="mt-6 space-y-1.5">
+              {/* Starter Prompt List */}
+              <ul className="mt-5 space-y-1 sm:mt-6 sm:space-y-1.5">
                 {STARTER_PROMPTS.map((prompt) => (
                   <li key={prompt.label}>
                     <button
                       type="button"
                       onClick={() => void submitQuestion(prompt.label)}
-                      className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-4 py-3 text-left text-[14px] font-medium text-[var(--ink-600)] transition-colors hover:bg-[var(--white)] hover:text-[var(--navy-900)]"
+                      className="flex w-full cursor-pointer items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--ink-600)] transition-colors hover:bg-[var(--white)] hover:text-[var(--navy-900)] sm:items-center sm:gap-3 sm:px-4 sm:py-3 sm:text-[14px]"
                     >
                       <Icon
                         icon={prompt.icon}
                         width={17}
                         height={17}
-                        className="shrink-0 text-[var(--blue-600)]"
+                        className="mt-0.5 shrink-0 text-[var(--blue-600)] sm:mt-0"
                         aria-hidden="true"
                       />
                       <span>{prompt.label}</span>
@@ -294,13 +405,13 @@ export function WorkspacePage() {
           </main>
         ) : (
           <>
-            <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-              <div className="mx-auto max-w-5xl space-y-8">
+            <main className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+              <div className="mx-auto max-w-5xl space-y-6 sm:space-y-8">
                 {activeSession.turns.map((turn) => (
-                  <div key={turn.id} className="space-y-5">
+                  <div key={turn.id} className="space-y-4 sm:space-y-5">
                     {/* User Question Bubble */}
                     <div className="flex justify-end">
-                      <div className="max-w-2xl rounded-[20px] rounded-tr-[6px] bg-[var(--navy-900)] px-5 py-3 text-[15px] font-medium text-[var(--white)] shadow-[var(--shadow-card)]">
+                      <div className="max-w-[92%] break-words rounded-[18px] rounded-tr-[6px] bg-[var(--navy-900)] px-4 py-2.5 text-[14px] font-medium text-[var(--white)] shadow-[var(--shadow-card)] sm:max-w-2xl sm:rounded-[20px] sm:px-5 sm:py-3 sm:text-[15px]">
                         {turn.question}
                       </div>
                     </div>
@@ -352,10 +463,10 @@ export function WorkspacePage() {
             </main>
 
             {/* Sticky Bottom Composer */}
-            <div className="shrink-0 border-t border-[var(--blue-200)] bg-[var(--blue-50)] px-4 py-3 sm:px-6">
+            <div className="shrink-0 border-t border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3">
               <form
                 onSubmit={handleFormSubmit}
-                className="mx-auto flex max-w-4xl items-center gap-2 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-5 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)]"
+                className="mx-auto flex max-w-4xl items-center gap-2 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)] sm:pl-5"
               >
                 <input
                   type="text"
@@ -363,7 +474,7 @@ export function WorkspacePage() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask a follow-up question…"
                   aria-label="Ask a follow-up question"
-                  className="min-w-0 flex-1 bg-transparent text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none sm:text-[14px]"
                 />
                 <button
                   type="submit"

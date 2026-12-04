@@ -39,10 +39,10 @@ export interface FlaggedEventDto {
 
 export interface VesselDto {
   id: string
-  name: string
-  mmsi: string
-  flag: string
-  type: string
+  name?: string | null
+  mmsi?: string | null
+  flag?: string | null
+  type?: string | null
 }
 
 export interface SourceThresholdDto {
@@ -84,11 +84,11 @@ export interface AskAnswerData {
   id: string
   question: string
   status: 'ok' | 'clarification' | 'empty' | 'error' | string
-  tool: AskToolDto
+  tool?: AskToolDto | null
   summary: string
   events: FlaggedEventDto[]
   vessels: VesselDto[]
-  sources: AnswerSourcesDto
+  sources?: AnswerSourcesDto | null
   limitations: string[]
   rowCount: number
   runMs: number
@@ -165,7 +165,25 @@ export interface MapPlaceDto {
   lat?: number
 }
 
-export type MapPlacesData = MapPlaceDto[] | { places: MapPlaceDto[] }
+export interface MapPlaceFeatureDto {
+  type: 'Feature'
+  id?: string
+  geometry: {
+    type: 'Point'
+    coordinates: [number, number]
+  }
+  properties: {
+    id?: string
+    name: string
+    kind?: string
+    nearRadiusKm?: number
+  }
+}
+
+export type MapPlacesData =
+  | { type: 'FeatureCollection'; features: MapPlaceFeatureDto[] }
+  | MapPlaceDto[]
+  | { places: MapPlaceDto[] }
 
 // ── Zod Runtime Validation Schemas ────────────────────────────────────────────
 const coordPairSchema = z.tuple([z.number().nullable(), z.number().nullable()])
@@ -193,40 +211,46 @@ export const askAnswerDataSchema = z.object({
   id: z.string(),
   question: z.string(),
   status: z.string(),
-  tool: z.object({
-    name: z.string(),
-    label: z.string(),
-    args: z.record(z.string(), z.unknown()).default({}),
-  }),
+  tool: z
+    .object({
+      name: z.string(),
+      label: z.string(),
+      args: z.record(z.string(), z.unknown()).default({}),
+    })
+    .nullable()
+    .optional(),
   summary: z.string().default(''),
   events: z.array(flaggedEventSchema).default([]),
   vessels: z
     .array(
       z.object({
         id: z.string(),
-        name: z.string(),
-        mmsi: z.string(),
-        flag: z.string(),
-        type: z.string(),
+        name: z.string().nullable().optional(),
+        mmsi: z.string().nullable().optional(),
+        flag: z.string().nullable().optional(),
+        type: z.string().nullable().optional(),
       }),
     )
     .default([]),
-  sources: z.object({
-    dataset: z.string(),
-    period: z.object({ start: z.string(), end: z.string() }),
-    licence: z.string(),
-    credit: z.string(),
-    thresholds: z
-      .array(
-        z.object({
-          ruleId: z.string(),
-          label: z.string(),
-          value: z.string(),
-          citation: z.string(),
-        }),
-      )
-      .default([]),
-  }),
+  sources: z
+    .object({
+      dataset: z.string(),
+      period: z.object({ start: z.string(), end: z.string() }),
+      licence: z.string(),
+      credit: z.string(),
+      thresholds: z
+        .array(
+          z.object({
+            ruleId: z.string(),
+            label: z.string(),
+            value: z.string(),
+            citation: z.string(),
+          }),
+        )
+        .default([]),
+    })
+    .nullable()
+    .optional(),
   limitations: z.array(z.string()).default([]),
   rowCount: z.number().default(0),
   runMs: z.number().default(0),
