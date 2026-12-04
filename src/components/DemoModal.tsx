@@ -20,7 +20,7 @@ const DEMO_STEPS = [
   {
     time: '0:42',
     title: 'Sources panel opened',
-    detail: 'Shows exact tool (ais_gaps), arguments, Global Fishing Watch (CC BY-NC 4.0) licence, and threshold citation.',
+    detail: 'Shows where the data came from, the Global Fishing Watch licence, and the published rule used.',
   },
   {
     time: '1:05',
@@ -62,7 +62,7 @@ export function DemoModal() {
           </div>
 
           <Dialog.Description className="mt-2 text-[14px] text-[var(--ink-600)]">
-            Every step of the NIMASA BEAP hackathon demonstration runs from prepared fixtures with zero internet dependency. All times UTC.
+            Every step of the demonstration runs from prepared data with no internet needed. All times UTC.
           </Dialog.Description>
 
           <ol className="mt-5 space-y-3">
@@ -110,7 +110,7 @@ export function DemoModal() {
                   scrollToAnchor('#cta')
                 }}
               >
-                Request pilot access
+                Get started
               </Button>
             </div>
           </div>

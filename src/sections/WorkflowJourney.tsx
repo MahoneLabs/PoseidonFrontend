@@ -10,51 +10,51 @@ const JOURNEY_STAGES = [
     id: 'ask',
     role: 'ANALYST',
     icon: ICONS.search,
-    title: 'Plain-English query sent',
+    title: 'Ask in plain English',
     description:
-      'An analyst asks about AIS gaps, loitering, encounters, or 5 NM inshore activity across Nigeria’s EEZ without writing SQL or filtering raw CSV files.',
-    tags: ['Plain English', 'Preset chips', 'Zero SQL'],
-    note: 'Poseidon picks an audited analytical tool and shows its exact arguments.',
+      'Type a simple question about ships turning off their trackers, stopping far offshore, meeting at sea, or fishing near the coast — no spreadsheets or coding required.',
+    tags: ['Plain English', 'Sample questions', 'No coding'],
+    note: 'Poseidon runs a checked search and shows you exactly what it looked up.',
   },
   {
     id: 'detect',
     role: 'POSEIDON',
     icon: ICONS.radar,
-    title: 'Published rules applied',
+    title: 'Clear rules checked',
     description:
-      'The backend checks AIS off-time, offshore distance, vessel proximity, and the 5 NM corridor from the Sea Fisheries Regulations 1992.',
-    tags: ['12 h+ AIS gap', '5 NM inshore', 'For review'],
-    note: 'Every flag stays neutral and states the exact threshold that triggered it.',
+      'Poseidon checks how long a vessel’s tracker was off, how far it was from shore, whether two ships met at sea, and Nigeria’s 5 NM coastal fishing rule.',
+    tags: ['12 h+ tracker off', '5 NM coastal rule', 'For review'],
+    note: 'Every flag stays neutral and explains the exact rule in plain words.',
   },
   {
     id: 'map',
-    role: 'CHART',
+    role: 'MAP',
     icon: ICONS.mapPin,
-    title: 'Offline EEZ chart synced',
+    title: 'Map and list linked',
     description:
-      'Vessel markers, dashed amber gap lines, and the indicative Nigerian EEZ render from bundled Natural Earth geometry — synced two-way with the results table.',
-    tags: ['Offline vector', 'Two-way sync', 'Distinct shapes'],
-    note: 'Clicking any row highlights the matching vessel marker immediately.',
+      'Flagged ships, dashed gap lines, and Nigeria’s maritime zones appear on a map that works without internet — linked directly to the results list.',
+    tags: ['Works offline', 'Click to highlight', 'Clear shapes'],
+    note: 'Clicking any vessel in the list highlights it on the map immediately.',
   },
   {
     id: 'sources',
-    role: 'AUDIT',
+    role: 'SOURCES',
     icon: ICONS.database,
-    title: 'Sources & licences attached',
+    title: 'Sources shown clearly',
     description:
-      'Every answer ships with a Sources panel listing the tool, copyable arguments, Global Fishing Watch licence, threshold citations, and honest blind-spot limits.',
-    tags: ['GFW CC BY-NC 4.0', 'Copyable args', 'UTC timestamps'],
-    note: 'Nothing appears on screen without a visible source behind it.',
+      'Every answer includes a Sources panel showing where the data came from, which rules were applied, the data licence, and what satellite tracking cannot see.',
+    tags: ['Open data', 'Published rules', 'UTC times'],
+    note: 'Nothing appears on screen without a clear source behind it.',
   },
   {
     id: 'briefing',
     role: 'BRIEFING',
     icon: ICONS.fileText,
-    title: 'Cited A4 briefing exported',
+    title: 'Briefing ready to share',
     description:
-      'One click generates a structured briefing where every factual sentence carries a citation chip linked back to its underlying data row, ready for PDF export.',
-    tags: ['Row citations', 'A4 PDF export', 'Offline ready'],
-    note: 'Uncited factual claims are blocked automatically before display.',
+      'One click creates a structured briefing where every factual sentence links back to its vessel record, ready to save or share as a PDF.',
+    tags: ['Linked facts', 'PDF download', 'Ready to share'],
+    note: 'Statements without a vessel record behind them are never shown.',
   },
 ]
 
@@ -88,14 +88,14 @@ export function WorkflowJourney() {
               className="h-1.5 w-1.5 rounded-full bg-[var(--blue-600)]"
               aria-hidden="true"
             />
-            End-to-end trace
+            How it works
           </p>
           <h2
             id="journey-heading"
             className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
           >
-            From raw vessel signal to{' '}
-            <span className="text-[var(--blue-600)]">cited briefing.</span>
+            From ship movement to{' '}
+            <span className="text-[var(--blue-600)]">verified briefing.</span>
           </h2>
         </div>
 

@@ -9,16 +9,10 @@ import { useLandingStore } from '../state/useLandingStore'
 const NAV_LINKS = [
   { href: '#how-it-works', label: 'Product' },
   { href: '#detection', label: 'Detection' },
-  { href: '#trust', label: 'Trust' },
-  { href: '#nigeria', label: 'Nigeria' },
+  { href: '#journey', label: 'How it works' },
+  { href: '#nigeria', label: 'Coverage' },
 ]
 
-/**
- * Floating pill glass navigation bar inspired by usedrova.app:
- * - Translucent dark navy glass over the ocean hero
- * - Crisp frosted white pill once scrolled into light sections
- * - Hides smoothly on scroll-down, reveals on scroll-up
- */
 export function Nav() {
   const isScrolledPastHero = useLandingStore((s) => s.isScrolledPastHero)
   const setDemoModalOpen = useLandingStore((s) => s.setDemoModalOpen)
@@ -104,7 +98,7 @@ export function Nav() {
                 : 'text-[var(--white)]/90 hover:text-[var(--white)]'
             }`}
           >
-            Watch demo
+            Request a demo
           </button>
 
           <MagneticButton strength={0.16}>
@@ -113,7 +107,7 @@ export function Nav() {
               onClick={() => scrollToAnchor('#cta')}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--blue-600)] px-4 py-2 text-[13px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--navy-700)]"
             >
-              Request pilot access
+              Get started
               <Icon icon={ICONS.arrowRight} width={14} height={14} aria-hidden="true" />
             </button>
           </MagneticButton>
@@ -165,7 +159,7 @@ export function Nav() {
               }}
               className="w-full rounded-full border border-[var(--blue-200)] py-2.5 text-[14px] font-semibold text-[var(--navy-700)]"
             >
-              Watch demo
+              Request a demo
             </button>
             <button
               type="button"
@@ -175,7 +169,7 @@ export function Nav() {
               }}
               className="w-full rounded-full bg-[var(--blue-600)] py-2.5 text-[14px] font-semibold text-[var(--white)]"
             >
-              Request pilot access
+              Get started
             </button>
           </div>
         </nav>

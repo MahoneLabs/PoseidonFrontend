@@ -11,25 +11,25 @@ gsap.registerPlugin(ScrollTrigger)
 const WITHOUT_MESSAGES = [
   {
     sender: 'Ops Desk',
-    text: 'Which trawlers were inside 5 NM off Lekki last week? Still waiting on the SQL export.',
+    text: 'Which trawlers fished within 5 nautical miles of Lekki last week? Still waiting on the report.',
     time: '08:14 UTC',
     align: 'left' as const,
   },
   {
     sender: 'Duty Analyst',
-    text: 'I have 3,400 AIS rows in the CSV — which MMSI switched off near Escravos??',
+    text: 'I have 3,400 ship rows in this spreadsheet — which vessel turned off its tracker near Escravos??',
     time: '08:19 UTC',
     align: 'right' as const,
   },
   {
     sender: 'Command Centre',
-    text: 'Need a cited brief before the 09:00 UTC review. Where did that figure come from?',
+    text: 'Need a verified brief before the 09:00 UTC meeting. Where did that number come from?',
     time: '08:26 UTC',
     align: 'left' as const,
   },
   {
     sender: 'Fisheries Officer',
-    text: 'Did anyone check the 5 NM boundary from Sea Fisheries Regulations 1992?',
+    text: 'Did anyone check the 5 NM coastal boundary from the 1992 regulations?',
     time: '08:31 UTC',
     align: 'left' as const,
   },
@@ -39,25 +39,25 @@ const WITH_STEPS = [
   {
     icon: ICONS.search,
     title: 'Asked in plain English',
-    subtitle: 'Tool: ais_gaps, EEZ, last 90 days',
+    subtitle: 'Ships with tracker off, last 90 days',
     highlighted: false,
   },
   {
     icon: ICONS.ship,
     title: 'Flagged for review',
-    subtitle: 'AIS off 14 h, began 63 NM offshore',
+    subtitle: 'Tracker off 14 h, 63 NM from shore',
     highlighted: false,
   },
   {
     icon: ICONS.mapPin,
-    title: 'Map & table synced',
-    subtitle: 'Row R-014 linked to offline EEZ chart',
+    title: 'Map & list linked',
+    subtitle: 'Click any ship to see it on the map',
     highlighted: true,
   },
   {
     icon: ICONS.fileText,
-    title: 'Briefing cited (UTC)',
-    subtitle: 'Every sentence linked · PDF ready',
+    title: 'Briefing ready (UTC)',
+    subtitle: 'Every fact linked · PDF ready',
     highlighted: false,
   },
 ]
@@ -181,7 +181,7 @@ export function WhyPoseidon() {
             <span className="text-[var(--blue-600)]">raw spreadsheets.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-[var(--ink-500)] sm:text-[16px]">
-            CSV exports, scattered chat threads, and manual map checks can follow a few vessels. They can&apos;t cover an entire EEZ.
+            Spreadsheets, busy chat groups, and manual map checks can follow a few ships. They can&apos;t watch Nigeria&apos;s entire coastline.
           </p>
         </div>
 
@@ -191,7 +191,7 @@ export function WhyPoseidon() {
           <div className="flex w-full max-w-[330px] flex-col items-center">
             <div
               ref={leftFrameRef}
-              className="w-full overflow-hidden rounded-[34px] border-[8px] border-[var(--ink-900)] bg-[var(--blue-50)] shadow-[var(--shadow-float)] transition-transform duration-300 lg:-rotate-3 lg:hover:rotate-0"
+              className="flex h-[548px] w-full flex-col overflow-hidden rounded-[34px] border-[8px] border-[var(--ink-900)] bg-[var(--blue-50)] shadow-[var(--shadow-float)] transition-transform duration-300 lg:-rotate-3 lg:hover:rotate-0"
             >
               {/* Top speaker notch */}
               <div className="flex justify-center bg-[var(--white)] pt-2.5 pb-1">
@@ -202,7 +202,7 @@ export function WhyPoseidon() {
               <div className="flex items-center justify-between border-b border-[var(--blue-200)] bg-[var(--white)] px-4 py-2.5">
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-bold text-[var(--ink-900)]">
-                    Ops &amp; AIS Exports...
+                    Ops &amp; Ship Reports...
                   </p>
                   <p className="text-[11px] text-[var(--ink-500)]">Analyst is typing...</p>
                 </div>
@@ -212,7 +212,7 @@ export function WhyPoseidon() {
               </div>
 
               {/* Scattered messages + animated typing bubble */}
-              <div className="space-y-2.5 p-3.5">
+              <div className="flex-1 space-y-2.5 overflow-hidden p-3.5">
                 {WITHOUT_MESSAGES.map((msg) => (
                   <div
                     key={msg.time}
@@ -243,7 +243,7 @@ export function WhyPoseidon() {
 
               {/* Fake input bar */}
               <div className="flex items-center justify-between border-t border-[var(--blue-200)] bg-[var(--white)] px-3.5 py-2.5">
-                <span className="text-[12px] text-[var(--ink-500)]">Paste MMSI or CSV...</span>
+                <span className="text-[12px] text-[var(--ink-500)]">Type a ship name...</span>
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ink-500)] text-[var(--white)]">
                   <Icon icon={ICONS.arrowRight} width={13} height={13} aria-hidden="true" />
                 </span>
@@ -273,7 +273,7 @@ export function WhyPoseidon() {
           <div className="flex w-full max-w-[330px] flex-col items-center">
             <div
               ref={rightFrameRef}
-              className="w-full overflow-hidden rounded-[34px] border-[8px] border-[var(--ink-900)] bg-[var(--white)] shadow-[var(--shadow-float)] transition-transform duration-300 lg:rotate-3 lg:hover:rotate-0"
+              className="flex h-[548px] w-full flex-col overflow-hidden rounded-[34px] border-[8px] border-[var(--ink-900)] bg-[var(--white)] shadow-[var(--shadow-float)] transition-transform duration-300 lg:rotate-3 lg:hover:rotate-0"
             >
               {/* Top speaker notch on navy header */}
               <div className="bg-[var(--navy-900)] px-4 pt-2.5 pb-4 text-[var(--white)]">
@@ -310,43 +310,49 @@ export function WhyPoseidon() {
               </div>
 
               {/* Clean verified steps list */}
-              <div className="space-y-2.5 bg-[var(--blue-50)]/60 p-3.5">
-                {WITH_STEPS.map((step) => (
-                  <div
-                    key={step.title}
-                    className={`with-step-card flex items-center justify-between gap-3 rounded-[14px] border p-3 transition-transform duration-200 hover:scale-[1.01] ${
-                      step.highlighted
-                        ? 'border-[var(--blue-500)] bg-[var(--white)] shadow-[var(--shadow-card)]'
-                        : 'border-[var(--blue-200)] bg-[var(--white)]'
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                          step.highlighted
-                            ? 'bg-[var(--navy-900)] text-[var(--white)]'
-                            : 'bg-[var(--blue-100)] text-[var(--navy-700)]'
-                        }`}
-                      >
-                        <Icon icon={step.icon} width={15} height={15} aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-[13px] font-bold text-[var(--navy-900)]">
-                          {step.title}
-                        </p>
-                        <p className="truncate text-[11px] text-[var(--ink-500)]">
-                          {step.subtitle}
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--success)] text-[var(--white)]"
-                      aria-hidden="true"
+              <div className="flex flex-1 flex-col justify-between bg-[var(--blue-50)]/60 p-3.5">
+                <div className="space-y-2.5">
+                  {WITH_STEPS.map((step) => (
+                    <div
+                      key={step.title}
+                      className={`with-step-card flex items-center justify-between gap-3 rounded-[14px] border p-3 transition-transform duration-200 hover:scale-[1.01] ${
+                        step.highlighted
+                          ? 'border-[var(--blue-500)] bg-[var(--white)] shadow-[var(--shadow-card)]'
+                          : 'border-[var(--blue-200)] bg-[var(--white)]'
+                      }`}
                     >
-                      <Icon icon={ICONS.check} width={12} height={12} />
-                    </span>
-                  </div>
-                ))}
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                            step.highlighted
+                              ? 'bg-[var(--navy-900)] text-[var(--white)]'
+                              : 'bg-[var(--blue-100)] text-[var(--navy-700)]'
+                          }`}
+                        >
+                          <Icon icon={step.icon} width={15} height={15} aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-bold text-[var(--navy-900)]">
+                            {step.title}
+                          </p>
+                          <p className="truncate text-[11px] text-[var(--ink-500)]">
+                            {step.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--success)] text-[var(--white)]"
+                        aria-hidden="true"
+                      >
+                        <Icon icon={ICONS.check} width={12} height={12} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] px-3 py-2.5 text-center font-mono text-[11px] font-semibold text-[var(--navy-700)]">
+                  Global Fishing Watch &middot; All times UTC
+                </div>
               </div>
             </div>
 

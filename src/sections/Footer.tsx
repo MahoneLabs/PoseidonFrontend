@@ -12,10 +12,10 @@ const PRODUCT_LINKS = [
 ]
 
 const FOR_LINKS = [
-  { href: '#nigeria', label: 'Fisheries officers' },
-  { href: '#nigeria', label: 'NIMASA analysts' },
-  { href: '#nigeria', label: 'Command centres' },
-  { href: '#nigeria', label: 'Researchers' },
+  { href: '#audience', label: 'Fisheries officers' },
+  { href: '#audience', label: 'NIMASA analysts' },
+  { href: '#audience', label: 'Command centres' },
+  { href: '#audience', label: 'Researchers' },
 ]
 
 export function Footer() {
@@ -104,7 +104,7 @@ export function Footer() {
                     onClick={() => setDemoModalOpen(true)}
                     className="cursor-pointer transition-colors hover:text-[var(--white)]"
                   >
-                    Watch demo
+                    Request a demo
                   </button>
                 </li>
                 <li>
@@ -113,7 +113,7 @@ export function Footer() {
                     onClick={(e) => handleAnchor(e, '#cta')}
                     className="transition-colors hover:text-[var(--white)]"
                   >
-                    Request pilot access
+                    Get started
                   </a>
                 </li>
                 <li>

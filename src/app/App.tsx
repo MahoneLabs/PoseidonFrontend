@@ -10,6 +10,7 @@ import { HowItWorks } from '../sections/HowItWorks'
 import { WorkflowJourney } from '../sections/WorkflowJourney'
 import { Detection } from '../sections/Detection'
 import { Trust } from '../sections/Trust'
+import { Audience } from '../sections/Audience'
 import { BuiltForNigeria } from '../sections/BuiltForNigeria'
 import { Cta } from '../sections/Cta'
 import { Footer } from '../sections/Footer'
@@ -36,6 +37,7 @@ export function App() {
         <WorkflowJourney />
         <Detection />
         <Trust />
+        <Audience />
         <BuiltForNigeria />
         <Cta />
       </main>

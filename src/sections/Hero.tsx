@@ -17,32 +17,32 @@ const LIVE_FEED_EVENTS = [
     id: 'ev-1',
     icon: ICONS.ship,
     accent: 'amber' as const,
-    title: 'AIS gap · 63 NM off Lagos',
-    detail: 'MV Lagos Trader · AIS off 14 h (rule: 12 h+, 50 NM+)',
+    title: 'Tracker off · 63 NM off Lagos',
+    detail: 'MV Lagos Trader · Signal off 14 h (rule: 12 h+, 50 NM+)',
     forReview: true,
   },
   {
     id: 'ev-2',
     icon: ICONS.shieldCheck,
     accent: 'blue' as const,
-    title: 'Briefing cited · Row R-014',
-    detail: 'Linked to Global Fishing Watch · 02:15 UTC',
+    title: 'Briefing ready · Source linked',
+    detail: 'Backed by Global Fishing Watch · 02:15 UTC',
     forReview: false,
   },
   {
     id: 'ev-3',
     icon: ICONS.radar,
     accent: 'amber' as const,
-    title: 'Inshore check · 3 NM off Lekki',
-    detail: 'FV Lekki Harvest · Inside 5 NM corridor (1992 Regs)',
+    title: 'Coastal fishing · 3 NM off Lekki',
+    detail: 'FV Lekki Harvest · Inside 5 NM coastal zone (1992 Regs)',
     forReview: true,
   },
   {
     id: 'ev-4',
     icon: ICONS.compass,
     accent: 'blue' as const,
-    title: 'Encounter · 44 NM off Bonny',
-    detail: '2 vessels within 500 m for 3.2 h · UTC verified',
+    title: 'Two vessels met · 44 NM off Bonny',
+    detail: 'Within 500 m for 3.2 h · All times UTC',
     forReview: true,
   },
 ]
@@ -164,7 +164,7 @@ export function Hero() {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--blue-300)]" />
             </span>
             <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--blue-100)]">
-              Nigerian EEZ &middot; Maritime Intelligence
+              Nigerian Waters &middot; Maritime Intelligence
             </span>
           </div>
 
@@ -189,7 +189,7 @@ export function Hero() {
                 onClick={() => scrollToAnchor('#cta')}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--blue-600)] px-6 py-3.5 text-[15px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] transition-all duration-200 hover:bg-[var(--navy-700)]"
               >
-                Request pilot access
+                Get started
                 <Icon icon={ICONS.arrowRight} width={17} height={17} aria-hidden="true" />
               </button>
             </MagneticButton>
@@ -201,7 +201,7 @@ export function Hero() {
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--white)]/25 bg-[var(--navy-900-glass)] px-6 py-3.5 text-[15px] font-semibold text-[var(--white)] backdrop-blur-md transition-colors hover:border-[var(--white)]/50 hover:bg-[var(--navy-700)]/70"
               >
                 <Icon icon={ICONS.play} width={15} height={15} aria-hidden="true" />
-                Watch demo
+                Request a demo
               </button>
             </MagneticButton>
           </div>
@@ -244,7 +244,7 @@ export function Hero() {
           ))}
 
           <p className="pr-1 font-mono text-[12px] text-[var(--blue-100)]/75">
-            Illustrative live feed &middot; All times UTC
+            Illustrative activity &middot; All times UTC
           </p>
         </div>
       </div>

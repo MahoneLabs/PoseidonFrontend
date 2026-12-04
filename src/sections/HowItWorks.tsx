@@ -12,26 +12,26 @@ const TABS = [
   {
     step: 0,
     label: '01 · Ask',
-    calloutTitle: 'Plain-English maritime questions',
-    summary: 'Ask a question and see the exact verified analytical tool and arguments run.',
+    calloutTitle: 'Ask in plain English',
+    summary: 'Type a simple question about vessel activity and get a clear, verified answer.',
   },
   {
     step: 2,
-    label: '02 · Map & Table',
-    calloutTitle: 'Your whole EEZ on one screen',
-    summary: 'Inspect flagged events on an offline Nigerian EEZ chart synced two-way with the results table.',
+    label: '02 · Map & List',
+    calloutTitle: 'All Nigerian waters on one screen',
+    summary: 'See flagged vessels on a map that works without internet, linked directly to the results list.',
   },
   {
     step: 3,
     label: '03 · Sources',
-    calloutTitle: 'Every threshold and licence visible',
-    summary: 'Review the dataset, licence, copyable arguments, and published threshold citations.',
+    calloutTitle: 'Every rule and source visible',
+    summary: 'Check exactly where the data came from, which thresholds applied, and the data licence.',
   },
   {
     step: 4,
-    label: '04 · Cited Briefing',
-    calloutTitle: 'One-click cited A4 briefing',
-    summary: 'Generate a structured briefing where every factual sentence links back to its data row.',
+    label: '04 · Briefing',
+    calloutTitle: 'One-click briefing ready to share',
+    summary: 'Create a clean briefing where every fact links back to its vessel record, ready for PDF export.',
   },
 ]
 
@@ -106,7 +106,7 @@ export function HowItWorks() {
             <span className="text-[var(--blue-300)]">in action.</span>
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[var(--blue-100)]/80 sm:text-[16px]">
-            This is the workspace that turns raw AIS feeds into linked charts, verifiable sources, and cited briefings.
+            This is the workspace that turns ship tracking data into clear maps, transparent sources, and ready-to-share briefings.
           </p>
         </div>
 

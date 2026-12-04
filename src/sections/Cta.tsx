@@ -123,7 +123,7 @@ export function Cta() {
                     type="submit"
                     className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--blue-600)] px-6 py-3.5 text-[14px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] transition-colors hover:bg-[var(--navy-700)] sm:w-auto"
                   >
-                    Request pilot access
+                    Get started
                     <Icon icon={ICONS.arrowRight} width={16} height={16} aria-hidden="true" />
                   </button>
                 </MagneticButton>
@@ -147,7 +147,7 @@ export function Cta() {
               className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[var(--blue-300)] transition-colors hover:text-[var(--white)]"
             >
               <Icon icon={ICONS.play} width={14} height={14} aria-hidden="true" />
-              Watch the 90-second demo walkthrough
+              Request a demo walkthrough
             </button>
           </div>
         </div>

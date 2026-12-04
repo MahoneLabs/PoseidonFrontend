@@ -34,18 +34,18 @@ const TRUST_ROWS = [
 const TRUST_PRINCIPLES = [
   {
     icon: ICONS.shieldCheck,
-    title: 'Verified tools, not freehand SQL',
-    body: 'Questions route to audited analytical tools with visible arguments. The frontend never infers, invents, or fills in unverified facts.',
+    title: 'Clear checks, never guesswork',
+    body: 'Every question runs a transparent search with visible rules. Poseidon never guesses or invents missing details.',
   },
   {
     icon: ICONS.scale,
     title: 'Every flag labelled "For review"',
-    body: 'Poseidon surfaces patterns for human judgement using neutral language and neutral chips — never accusatory labels or red threat badges.',
+    body: 'Poseidon highlights patterns for human judgement using neutral wording and neutral badges — never accusatory labels.',
   },
   {
     icon: ICONS.fileText,
     title: 'Nothing without a source',
-    body: 'Every factual sentence in a briefing must cite a backing data row ID. Any uncited factual sentence is dropped before production display.',
+    body: 'Every factual sentence in a briefing links back to its vessel record. Statements without a backing record are never shown.',
   },
 ]
 
