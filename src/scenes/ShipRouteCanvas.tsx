@@ -433,7 +433,7 @@ export default function ShipRouteCanvas({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none h-[220px] w-full sm:h-[260px]"
+      className="pointer-events-none h-[165px] w-full sm:h-[220px] lg:h-[260px]"
     />
   )
 }

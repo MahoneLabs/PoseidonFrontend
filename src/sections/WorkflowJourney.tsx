@@ -162,7 +162,7 @@ export function WorkflowJourney() {
           {/* Right: Deep navy active stage detail card */}
           <div
             aria-live="polite"
-            className="rounded-[20px] border border-[var(--navy-700)] bg-[var(--navy-900)] p-7 text-[var(--white)] shadow-[var(--shadow-float)] lg:col-span-6"
+            className="rounded-[20px] border border-[var(--navy-700)] bg-[var(--navy-900)] p-5 text-[var(--white)] shadow-[var(--shadow-float)] sm:p-7 lg:col-span-6"
           >
             <p className="text-[12px] font-bold text-[var(--blue-300)]">
               Stage {activeStage + 1} of {JOURNEY_STAGES.length} &middot; {current.role}

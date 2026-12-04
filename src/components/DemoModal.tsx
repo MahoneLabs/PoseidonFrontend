@@ -83,11 +83,17 @@ export function DemoModal() {
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--navy-900)]/75 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[min(94vw,880px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] border border-[var(--white)]/15 bg-[var(--white)] shadow-[var(--shadow-float)] focus:outline-none">
+        <Dialog.Overlay
+          data-lenis-prevent
+          className="fixed inset-0 z-50 bg-[var(--navy-900)]/75 backdrop-blur-sm"
+        />
+        <Dialog.Content
+          data-lenis-prevent
+          className="fixed left-1/2 top-1/2 z-50 max-h-[92dvh] w-[calc(100vw-20px)] max-w-[880px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--white)]/15 bg-[var(--white)] shadow-[var(--shadow-float)] focus:outline-none sm:rounded-[24px]"
+        >
           <div className="grid grid-cols-1 md:grid-cols-12">
             {/* LEFT PANEL: Deep Navy + Live 3D Particle Wave Background */}
-            <div className="relative overflow-hidden bg-[var(--navy-900)] p-7 text-[var(--white)] sm:p-8 md:col-span-5">
+            <div className="relative overflow-hidden bg-[var(--navy-900)] p-5 text-[var(--white)] sm:p-8 md:col-span-5">
               {/* Live Three.js undulating particle wave background */}
               <div className="pointer-events-none absolute inset-0 opacity-85">
                 <Suspense fallback={null}>
@@ -99,13 +105,26 @@ export function DemoModal() {
                 className="pointer-events-none absolute inset-0 bg-[var(--navy-900)]/45"
               />
 
-              <div className="relative z-10 flex h-full flex-col justify-between gap-8">
+              <div className="relative z-10 flex h-full flex-col justify-between gap-6 sm:gap-8">
                 <div>
-                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-[14px] border border-[var(--white)]/15 bg-[var(--navy-700)]/80">
-                    <LogoMark size={30} variant="white" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-[var(--white)]/15 bg-[var(--navy-700)]/80 sm:h-12 sm:w-12">
+                      <LogoMark size={28} variant="white" />
+                    </div>
+
+                    {/* Mobile close icon at the top-right corner beside the logo */}
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        aria-label="Close request a demo modal"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--white)]/20 bg-[var(--navy-900-glass)] text-[var(--white)] backdrop-blur-md transition-colors hover:bg-[var(--navy-700)] md:hidden"
+                      >
+                        <Icon icon={ICONS.x} width={18} height={18} aria-hidden="true" />
+                      </button>
+                    </Dialog.Close>
                   </div>
 
-                  <h2 className="mt-6 text-[26px] font-extrabold leading-[1.12] tracking-[-0.02em] text-[var(--white)] sm:text-[30px]">
+                  <h2 className="mt-4 text-[22px] font-extrabold leading-[1.14] tracking-[-0.02em] text-[var(--white)] sm:mt-6 sm:text-[30px]">
                     See Poseidon watching your waters.
                   </h2>
 
@@ -113,7 +132,7 @@ export function DemoModal() {
                     A 30-minute walkthrough with the team, tailored to how your maritime unit works today.
                   </Dialog.Description>
 
-                  <ul className="mt-7 space-y-3.5 text-[13px] text-[var(--blue-100)]">
+                  <ul className="mt-5 space-y-2.5 text-[13px] text-[var(--blue-100)] sm:mt-7 sm:space-y-3.5">
                     {WALKTHROUGH_POINTS.map((point) => (
                       <li key={point} className="flex items-start gap-2.5">
                         <span
@@ -135,12 +154,13 @@ export function DemoModal() {
             </div>
 
             {/* RIGHT PANEL: Clean White Request-a-Demo Form */}
-            <div className="relative bg-[var(--white)] p-6 sm:p-8 md:col-span-7">
+            <div className="relative bg-[var(--white)] p-5 sm:p-8 md:col-span-7">
+              {/* Desktop close icon at top-right of white panel */}
               <Dialog.Close asChild>
                 <button
                   type="button"
                   aria-label="Close request a demo modal"
-                  className="absolute right-5 top-5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-500)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--navy-900)]"
+                  className="absolute right-5 top-5 hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-500)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--navy-900)] md:inline-flex"
                 >
                   <Icon icon={ICONS.x} width={18} height={18} aria-hidden="true" />
                 </button>

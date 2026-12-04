@@ -135,7 +135,7 @@ export function Footer() {
           <p>
             &copy; 2026 Poseidon. 
           </p>
-          <p className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <p className="inline-flex flex-wrap items-center gap-1.5">
             <Icon icon={ICONS.mapPin} width={14} height={14} aria-hidden="true" />
             <span>Built in Nigeria, for Africa &middot; All times UTC</span>
           </p>

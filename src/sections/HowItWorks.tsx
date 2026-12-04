@@ -154,16 +154,16 @@ export function HowItWorks() {
         <div ref={stageRef} className="mt-8" aria-live="polite">
           <div className="overflow-hidden rounded-[16px] border border-[var(--white)]/20 bg-[var(--white)] shadow-[var(--shadow-float)]">
             {/* Minimal browser chrome bar */}
-            <div className="flex items-center justify-between border-b border-[var(--blue-200)] bg-[var(--blue-50)] px-4 py-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-2.5 sm:px-4">
+              <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--danger)]/75" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--event-ais-gap)]/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--success)]/80" />
               </div>
-              <span className="rounded-md border border-[var(--blue-200)] bg-[var(--white)] px-3 py-0.5 font-mono text-[12px] text-[var(--ink-500)]">
+              <span className="max-w-[210px] truncate rounded-md border border-[var(--blue-200)] bg-[var(--white)] px-3 py-0.5 font-mono text-[11px] text-[var(--ink-500)] sm:max-w-none sm:text-[12px]">
                 poseidon.maritime.ng/workspace
               </span>
-              <span className="w-10" aria-hidden="true" />
+              <span className="hidden w-10 sm:inline-block" aria-hidden="true" />
             </div>
 
             <MockWorkspace step={currentTab.step} />

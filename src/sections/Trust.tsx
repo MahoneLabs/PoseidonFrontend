@@ -126,7 +126,7 @@ export function Trust() {
             {/* Linked Backing Table */}
             <div className="overflow-hidden rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)]">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13px] tabular-nums">
+                <table className="w-full min-w-[520px] text-left text-[13px] tabular-nums">
                   <caption className="sr-only">
                     Underlying vessel event rows cited by the briefing excerpt
                   </caption>

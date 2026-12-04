@@ -87,7 +87,7 @@ function WithoutPoseidonPhone({
   const shownMessages = CHAT_MESSAGES.slice(0, visibleCount)
 
   return (
-    <div className="relative w-[280px] rounded-[2.6rem] border-[10px] border-[var(--ink-900)] bg-[var(--ink-900)] shadow-[var(--shadow-float)] grayscale-[25%]">
+    <div className="relative w-[264px] max-w-[86vw] rounded-[2.6rem] border-[10px] border-[var(--ink-900)] bg-[var(--ink-900)] shadow-[var(--shadow-float)] grayscale-[25%] lg:w-[280px]">
       {/* Speaker notch */}
       <div
         aria-hidden="true"
@@ -171,7 +171,7 @@ function WithPoseidonPhone({ completedSteps }: { completedSteps: number }) {
   const isDone = completedSteps >= total
 
   return (
-    <div className="relative w-[280px] rounded-[2.6rem] border-[10px] border-[var(--navy-900)] bg-[var(--navy-900)] shadow-[var(--shadow-float)]">
+    <div className="relative w-[264px] max-w-[86vw] rounded-[2.6rem] border-[10px] border-[var(--navy-900)] bg-[var(--navy-900)] shadow-[var(--shadow-float)] lg:w-[280px]">
       {/* Speaker notch */}
       <div
         aria-hidden="true"
@@ -341,8 +341,8 @@ export function WhyPoseidon() {
           </p>
         </div>
 
-        {/* DESKTOP: Side-by-side tilted animated phones with center VS badge */}
-        <div className="mt-14 hidden items-start justify-center gap-8 md:flex lg:gap-12">
+        {/* DESKTOP & TABLET: Side-by-side tilted animated phones with center VS badge */}
+        <div className="mt-14 hidden items-start justify-center gap-5 md:flex lg:gap-12">
           {/* Left Phone */}
           <div className="flex flex-col items-center">
             <div className="-rotate-6 transition-transform duration-300 hover:rotate-0">

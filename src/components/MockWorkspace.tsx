@@ -115,8 +115,8 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
 
   return (
     <div className="overflow-hidden rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-float)]">
-      {/* 56px Navy-900 Top Bar */}
-      <div className="flex h-14 items-center justify-between gap-3 bg-[var(--navy-900)] px-4">
+      {/* Responsive Navy-900 Top Bar */}
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 bg-[var(--navy-900)] px-3 py-2.5 sm:px-4">
         <div className="flex items-center gap-3">
           <LogoLockup variant="dark" size={24} />
           <span className="hidden rounded-full bg-[var(--navy-700)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--blue-100)] sm:inline-flex">
@@ -406,7 +406,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13px] tabular-nums">
+                <table className="w-full min-w-[540px] text-left text-[13px] tabular-nums">
                   <thead className="bg-[var(--blue-100)] text-[12px] font-bold text-[var(--navy-700)]">
                     <tr>
                       <th scope="col" className="px-3 py-2">Type</th>

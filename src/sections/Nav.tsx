@@ -67,7 +67,7 @@ export function Nav() {
           <LogoLockup variant={isScrolledPastHero ? 'light' : 'dark'} size={28} />
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           <ul className="flex items-center gap-1">
             {NAV_LINKS.map((link, idx) => (
               <li key={link.href}>
@@ -89,7 +89,7 @@ export function Nav() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <button
             type="button"
             onClick={() => setDemoModalOpen(true)}
@@ -114,29 +114,39 @@ export function Nav() {
           </MagneticButton>
         </div>
 
-        <button
-          type="button"
-          className={`inline-flex items-center justify-center rounded-full p-2 md:hidden ${
-            isScrolledPastHero ? 'text-[var(--navy-700)]' : 'text-[var(--white)]'
-          }`}
-          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen((v) => !v)}
-        >
-          <Icon
-            icon={mobileMenuOpen ? ICONS.x : ICONS.menu}
-            width={20}
-            height={20}
-            aria-hidden="true"
-          />
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => scrollToAnchor('#cta')}
+            className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[var(--blue-600)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] sm:inline-flex"
+          >
+            Get started
+            <Icon icon={ICONS.arrowRight} width={13} height={13} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`inline-flex items-center justify-center rounded-full p-2 ${
+              isScrolledPastHero ? 'text-[var(--navy-700)]' : 'text-[var(--white)]'
+            }`}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+          >
+            <Icon
+              icon={mobileMenuOpen ? ICONS.x : ICONS.menu}
+              width={20}
+              height={20}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
 
-      {/* Mobile menu dropdown */}
+      {/* Mobile & tablet menu dropdown */}
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="mx-auto mt-2 max-w-5xl rounded-[20px] border border-[var(--blue-200)] bg-[var(--white)] p-4 shadow-[var(--shadow-float)] md:hidden"
+          className="mx-auto mt-2 max-w-5xl rounded-[20px] border border-[var(--blue-200)] bg-[var(--white)] p-4 shadow-[var(--shadow-float)] lg:hidden"
         >
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (

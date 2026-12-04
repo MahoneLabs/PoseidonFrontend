@@ -26,6 +26,16 @@ export function scrollToAnchor(target: string | number) {
  */
 export function useLenis() {
   const reducedMotion = useLandingStore((s) => s.reducedMotion)
+  const demoModalOpen = useLandingStore((s) => s.demoModalOpen)
+
+  useEffect(() => {
+    if (!sharedLenis) return
+    if (demoModalOpen) {
+      sharedLenis.stop()
+    } else {
+      sharedLenis.start()
+    }
+  }, [demoModalOpen])
 
   useEffect(() => {
     if (reducedMotion) {
