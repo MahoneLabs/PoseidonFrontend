@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Icon } from '@iconify/react'
-import { SplitText } from '../components/SplitText'
 import { CitationChip } from '../components/CitationChip'
 import { ForReviewChip } from '../components/ForReviewChip'
 import { ICONS } from '../lib/icons'
@@ -61,12 +60,20 @@ export function Trust() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <p className="section-label">Trust & Traceability</p>
-          <SplitText
-            as="h2"
-            text="Trust is the product. Every claim links to a data row."
-            className="mt-2.5 text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[var(--navy-700)] sm:text-[38px]"
-          />
+          <p className="inline-flex items-center gap-2 text-[13px] font-bold text-[var(--blue-600)]">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-[var(--blue-600)]"
+              aria-hidden="true"
+            />
+            Trust &amp; Citations
+          </p>
+          <h2
+            id="trust-heading"
+            className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
+          >
+            Every sentence links to{' '}
+            <span className="text-[var(--blue-600)]">its data row.</span>
+          </h2>
         </div>
 
         <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">

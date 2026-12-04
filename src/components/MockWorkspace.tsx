@@ -248,6 +248,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                             stroke={color}
                             strokeWidth="2"
                             strokeDasharray="4 3"
+                            className="animate-dash-march"
                           />
                         )}
 

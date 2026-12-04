@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { z } from 'zod'
 import { Icon } from '@iconify/react'
 import ctaOceanSurface from '../assets/images/cta-ocean-surface.jpg'
+import { OceanTelemetryCanvas } from '../components/OceanTelemetryCanvas'
 import { MagneticButton } from '../components/MagneticButton'
 import { ICONS } from '../lib/icons'
 import { useLandingStore } from '../state/useLandingStore'
@@ -66,6 +67,9 @@ export function Cta() {
         />
         <div className="absolute inset-0 bg-[var(--navy-900)]/72" />
       </div>
+
+      {/* Calm animated ocean orbital lanes & drifting telemetry particles */}
+      <OceanTelemetryCanvas variant="cta" />
 
       <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
         <p className="section-label text-[var(--blue-300)]">Pilot Access</p>

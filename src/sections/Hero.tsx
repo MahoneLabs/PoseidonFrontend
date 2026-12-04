@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Icon } from '@iconify/react'
 import heroCargoOcean from '../assets/images/hero-cargo-ocean.jpg'
+import { OceanTelemetryCanvas } from '../components/OceanTelemetryCanvas'
 import { MagneticButton } from '../components/MagneticButton'
 import { ForReviewChip } from '../components/ForReviewChip'
 import { ICONS } from '../lib/icons'
@@ -11,39 +12,61 @@ import { useLandingStore } from '../state/useLandingStore'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/**
- * Full-bleed real cargo-ship ocean hero modeled on usedrova.app:
- * - Living animated ocean photograph (slow swell + water glint + scroll & pointer parallax)
- * - Bold two-tone headline on the left with clean pill CTAs
- * - Two floating frosted-glass live telemetry cards in the bottom-right corner
- *   demonstrating the Poseidon AIS-gap & citation story within 2 seconds of load
- */
+const LIVE_FEED_EVENTS = [
+  {
+    id: 'ev-1',
+    icon: ICONS.ship,
+    accent: 'amber' as const,
+    title: 'AIS gap · 63 NM off Lagos',
+    detail: 'MV Lagos Trader · AIS off 14 h (rule: 12 h+, 50 NM+)',
+    forReview: true,
+  },
+  {
+    id: 'ev-2',
+    icon: ICONS.shieldCheck,
+    accent: 'blue' as const,
+    title: 'Briefing cited · Row R-014',
+    detail: 'Linked to Global Fishing Watch · 02:15 UTC',
+    forReview: false,
+  },
+  {
+    id: 'ev-3',
+    icon: ICONS.radar,
+    accent: 'amber' as const,
+    title: 'Inshore check · 3 NM off Lekki',
+    detail: 'FV Lekki Harvest · Inside 5 NM corridor (1992 Regs)',
+    forReview: true,
+  },
+  {
+    id: 'ev-4',
+    icon: ICONS.compass,
+    accent: 'blue' as const,
+    title: 'Encounter · 44 NM off Bonny',
+    detail: '2 vessels within 500 m for 3.2 h · UTC verified',
+    forReview: true,
+  },
+]
+
 export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null)
   const bgParallaxRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
-  const [isDarkPhase, setIsDarkPhase] = useState(false)
+  const [feedIndex, setFeedIndex] = useState(0)
 
   const setIsScrolledPastHero = useLandingStore((s) => s.setIsScrolledPastHero)
   const setDemoModalOpen = useLandingStore((s) => s.setDemoModalOpen)
   const reducedMotion = useLandingStore((s) => s.reducedMotion)
   const isMobile = useLandingStore((s) => s.isMobile)
 
-  // Trigger the AIS "goes dark" live card moment within 1.8s of load
+  // Cycle the live bottom-right notification cards smoothly like Drova's live dispatch feed
   useEffect(() => {
-    if (reducedMotion) {
-      setIsDarkPhase(true)
-      return
-    }
-    const timer = window.setTimeout(() => setIsDarkPhase(true), 1700)
-    const interval = window.setInterval(() => setIsDarkPhase((v) => !v), 7000)
-    return () => {
-      window.clearTimeout(timer)
-      window.clearInterval(interval)
-    }
+    if (reducedMotion) return
+    const interval = window.setInterval(() => {
+      setFeedIndex((prev) => (prev + 1) % LIVE_FEED_EVENTS.length)
+    }, 4200)
+    return () => window.clearInterval(interval)
   }, [reducedMotion])
 
-  // Smooth GSAP entrance, scroll parallax, and subtle desktop mouse parallax
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
@@ -53,12 +76,12 @@ export function Hero() {
         const items = contentRef.current.querySelectorAll('.hero-reveal')
         gsap.fromTo(
           items,
-          { y: 24, opacity: 0 },
+          { y: 28, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.9,
-            stagger: 0.1,
+            duration: 0.95,
+            stagger: 0.11,
             ease: 'power4.out',
           }
         )
@@ -72,7 +95,7 @@ export function Hero() {
         onUpdate: (self) => {
           setIsScrolledPastHero(self.progress > 0.72)
           if (!reducedMotion && bgParallaxRef.current) {
-            bgParallaxRef.current.style.transform = `translate3d(0, ${self.progress * 70}px, 0) scale(${1 + self.progress * 0.06})`
+            bgParallaxRef.current.style.transform = `translate3d(0, ${self.progress * 75}px, 0) scale(${1 + self.progress * 0.06})`
           }
         },
       })
@@ -83,7 +106,7 @@ export function Hero() {
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (reducedMotion || isMobile || !bgParallaxRef.current) return
-    const nx = (e.clientX / window.innerWidth - 0.5) * -14
+    const nx = (e.clientX / window.innerWidth - 0.5) * -16
     const ny = (e.clientY / window.innerHeight - 0.5) * -10
     gsap.to(bgParallaxRef.current, {
       x: nx,
@@ -93,6 +116,9 @@ export function Hero() {
       overwrite: 'auto',
     })
   }
+
+  const cardPrimary = LIVE_FEED_EVENTS[feedIndex]
+  const cardSecondary = LIVE_FEED_EVENTS[(feedIndex + 1) % LIVE_FEED_EVENTS.length]
 
   return (
     <section
@@ -116,19 +142,32 @@ export function Hero() {
         />
       </div>
 
-      {/* Flat translucent readability tint (no decorative gradients) */}
+      {/* Flat translucent readability tint */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[var(--navy-900)]/58"
+        className="pointer-events-none absolute inset-0 bg-[var(--navy-900)]/56"
       />
+
+      {/* Live 60fps maritime shipping lanes, beacons & drifting ocean particles */}
+      <OceanTelemetryCanvas variant="hero" />
 
       {/* Main Content Container */}
       <div
         ref={contentRef}
         className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-end gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8"
       >
-        {/* Left: Drova-style clean, bold two-tone headline + concise subhead + pill CTAs */}
+        {/* Left: Bold two-tone headline + concise subhead + pill CTAs */}
         <div className="lg:col-span-7">
+          <div className="hero-reveal mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--white)]/15 bg-[var(--navy-900-glass)] px-3.5 py-1.5 backdrop-blur-md">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--blue-300)] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--blue-300)]" />
+            </span>
+            <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--blue-100)]">
+              Nigerian EEZ &middot; Maritime Intelligence
+            </span>
+          </div>
+
           <h1
             id="hero-heading"
             className="hero-reveal text-[44px] font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--white)] sm:text-[58px] lg:text-[66px]"
@@ -148,7 +187,7 @@ export function Hero() {
               <button
                 type="button"
                 onClick={() => scrollToAnchor('#cta')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--blue-600)] px-6 py-3.5 text-[15px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] transition-colors hover:bg-[var(--navy-700)]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--blue-600)] px-6 py-3.5 text-[15px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] transition-all duration-200 hover:bg-[var(--navy-700)]"
               >
                 Request pilot access
                 <Icon icon={ICONS.arrowRight} width={17} height={17} aria-hidden="true" />
@@ -168,61 +207,44 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Right bottom: Drova-style floating frosted glass telemetry cards */}
+        {/* Right bottom: Animated cycling frosted-glass telemetry stack */}
         <div className="hero-reveal flex flex-col gap-3 lg:col-span-5 lg:items-end">
-          {/* Card 1: Live AIS Gap Flag */}
-          <div
-            className={`w-full max-w-sm rounded-[16px] border p-4 backdrop-blur-md transition-colors duration-300 ${
-              isDarkPhase
-                ? 'border-[var(--event-ais-gap)]/60 bg-[var(--navy-900-card)]'
-                : 'border-[var(--white)]/15 bg-[var(--navy-900-glass)]'
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <span
-                className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                  isDarkPhase
-                    ? 'border-[var(--event-ais-gap)]/50 bg-[var(--event-ais-gap)]/15 text-[var(--event-ais-gap)]'
-                    : 'border-[var(--blue-300)]/30 bg-[var(--blue-500)]/15 text-[var(--blue-300)]'
-                }`}
-              >
-                <Icon icon={ICONS.ship} width={18} height={18} aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[14px] font-bold text-[var(--white)]">
-                    {isDarkPhase ? 'AIS gap · 63 NM off Lagos' : 'MV Lagos Trader · 11.4 kn'}
+          {[cardPrimary, cardSecondary].map((card, idx) => (
+            <div
+              key={`${card.id}-${idx}`}
+              className={`animate-toast-enter w-full max-w-sm rounded-[16px] border p-4 backdrop-blur-md ${
+                idx === 0 && card.accent === 'amber'
+                  ? 'border-[var(--event-ais-gap)]/55 bg-[var(--navy-900-card)]'
+                  : 'border-[var(--white)]/15 bg-[var(--navy-900-glass)]'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                    card.accent === 'amber'
+                      ? 'border-[var(--event-ais-gap)]/50 bg-[var(--event-ais-gap)]/15 text-[var(--event-ais-gap)]'
+                      : 'border-[var(--blue-300)]/30 bg-[var(--blue-500)]/15 text-[var(--blue-300)]'
+                  }`}
+                >
+                  <Icon icon={card.icon} width={18} height={18} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[14px] font-bold text-[var(--white)]">
+                      {card.title}
+                    </p>
+                    {card.forReview && <ForReviewChip />}
+                  </div>
+                  <p className="mt-1 text-[12px] leading-snug text-[var(--blue-100)]/85">
+                    {card.detail}
                   </p>
-                  {isDarkPhase && <ForReviewChip />}
                 </div>
-                <p className="mt-1 text-[12px] leading-snug text-[var(--blue-100)]/85">
-                  {isDarkPhase
-                    ? 'AIS off for 14 h, began 63 NM offshore (rule: 12 h or more, 50 NM or more)'
-                    : 'MMSI 657204810 · Tracking normally inside Nigerian EEZ'}
-                </p>
               </div>
             </div>
-          </div>
-
-          {/* Card 2: Traceable Citation */}
-          <div className="w-full max-w-sm rounded-[16px] border border-[var(--white)]/15 bg-[var(--navy-900-glass)] p-4 backdrop-blur-md">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--blue-300)]/30 bg-[var(--blue-500)]/15 text-[var(--blue-300)]">
-                <Icon icon={ICONS.shieldCheck} width={18} height={18} aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-bold text-[var(--white)]">
-                  Briefing cited · Row R-014
-                </p>
-                <p className="mt-0.5 font-mono text-[12px] text-[var(--blue-300)]">
-                  Global Fishing Watch · All times UTC
-                </p>
-              </div>
-            </div>
-          </div>
+          ))}
 
           <p className="pr-1 font-mono text-[12px] text-[var(--blue-100)]/75">
-            Illustrative vessel telemetry • All times UTC
+            Illustrative live feed &middot; All times UTC
           </p>
         </div>
       </div>
