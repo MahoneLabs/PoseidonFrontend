@@ -1,0 +1,68 @@
+/* Poseidon Design Tokens — sourced from Poseidon Frontend Technical Blueprint v1.0
+ * Never hard-code hex values in components; reference these CSS custom properties.
+ */
+
+:root {
+  /* Core palette */
+  --navy-900: #06285c;
+  --navy-700: #0b3d91;
+  --blue-600: #1470d6;
+  --blue-500: #1e90ff;
+  --blue-300: #8cc4ff;
+  --blue-200: #c9dcf3;
+  --blue-100: #e8f1fc;
+  --blue-50: #f3f8fe;
+  --white: #ffffff;
+
+  /* Ink */
+  --ink-900: #14233b;
+  --ink-600: #4a5b78;
+  --ink-500: #6b7a94;
+
+  /* Status */
+  --success: #1f9d6b;
+  --warning-fg: #b7791f;
+  --warning-bg: #fef3c7;
+  --danger: #d93b4a;
+
+  /* Map base & zones */
+  --map-ocean: #eaf3fd;
+  --map-land: #f4f6f8;
+  --map-coastline: #b8c9de;
+  --zone-inshore: #e5484d;
+  --zone-inshore-fill: rgba(229, 72, 77, 0.12);
+
+  /* Event symbology colours */
+  --event-ais-gap: #f59e0b;
+  --event-loitering: #8b5cf6;
+  --event-encounter: #0ea5a4;
+  --event-inshore-fishing: #e5484d;
+  --event-port-visit: #2563eb;
+  --event-dark-vessel: #475569;
+  --event-track: #1e90ff;
+
+  /* Logo gradient stops */
+  --logo-grad-start: #1e90ff;
+  --logo-grad-end: #0b3d91;
+
+  /* Surfaces & translucent helpers */
+  --navy-900-glass: rgba(6, 40, 92, 0.72);
+  --navy-900-card: rgba(6, 40, 92, 0.84);
+  --white-glass: rgba(255, 255, 255, 0.86);
+  --blue-500-ring: rgba(30, 144, 255, 0.32);
+
+  /* Typography */
+  --font-sans: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* Radii & Shadows */
+  --radius-card: 12px;
+  --radius-chip: 9999px;
+  --shadow-float: 0 10px 25px -5px rgba(6, 40, 92, 0.12), 0 4px 10px -4px rgba(6, 40, 92, 0.08);
+  --shadow-card: 0 4px 16px -4px rgba(6, 40, 92, 0.08);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}

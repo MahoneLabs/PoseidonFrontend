@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-navy-900: var(--navy-900);
+  --color-navy-700: var(--navy-700);
+  --color-blue-600: var(--blue-600);
+  --color-blue-500: var(--blue-500);
+  --color-blue-300: var(--blue-300);
+  --color-blue-200: var(--blue-200);
+  --color-blue-100: var(--blue-100);
+  --color-blue-50: var(--blue-50);
+  --color-ink-900: var(--ink-900);
+  --color-ink-600: var(--ink-600);
+  --color-ink-500: var(--ink-500);
+  --color-success: var(--success);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--ink-900);
+    background-color: var(--navy-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+    font-size: 15px;
+    line-height: 1.6;
+    background-color: var(--blue-50);
+    color: var(--ink-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--blue-500);
+    outline-offset: 2px;
+  }
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue-500);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.split-line-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.split-line-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Living ocean swell motion on real ocean photography */
+@keyframes oceanSwell {
+  0% {
+    transform: scale(1.06) translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: scale(1.11) translate3d(-1.4%, -0.8%, 0px);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0px, 0px, 0px);
+  }
+}
+
+.animate-ocean-swell {
+  animation: oceanSwell 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background-color: var(--blue-600);
+  color: var(--white);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: top var(--duration-fast) var(--ease-calm);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+input:user-invalid {
+  border-color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
