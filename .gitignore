@@ -25,3 +25,8 @@ dist-ssr
 
 # Local context documents
 context/
+
+# Environment variables
+.env
+.env.*
+!.env.example
