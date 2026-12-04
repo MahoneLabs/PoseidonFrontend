@@ -3,9 +3,9 @@ import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { APISuccessResponse } from './types'
 import { showErrorToast } from '../utils/toast'
 
-// Prioritize absolute URL from .env (if provided), fallback to relative origin
+// Use Vite dev proxy in development (avoids CORS on localhost); use VITE_API_URL in production
 const RAW_BASE_URL = (import.meta.env['VITE_API_URL'] as string | undefined) || ''
-const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '')
+const BASE_URL = import.meta.env.DEV ? '' : RAW_BASE_URL.replace(/\/+$/, '')
 
 const defaultHeaders: Record<string, string> = {
   'Content-Type': 'application/json',
