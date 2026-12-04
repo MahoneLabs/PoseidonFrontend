@@ -25,36 +25,37 @@ const ROLES = [
     icon: ICONS.ship,
     role: 'Fisheries monitoring officer',
     org: 'Federal Department of Fisheries, Lagos',
-    need: 'Find industrial vessels fishing inside the 5 NM inshore zone and support the regional vessel-registry pilot.',
-    when: 'Hackathon & first pilot',
+    need: 'Find industrial vessels fishing inside the 5 NM inshore zone and support the regional vessel-registry.',
   },
   {
     icon: ICONS.radar,
     role: 'Command-centre analyst',
     org: 'NIMASA Deep Blue C4i',
     need: 'Decide which flagged contacts deserve a closer look from a drone or patrol ship.',
-    when: 'Second pilot',
   },
   {
     icon: ICONS.anchor,
     role: 'Revenue or cabotage analyst',
     org: 'NIMASA',
     need: 'Check port calls and vessel movements against levy and cabotage records.',
-    when: 'Accelerator',
   },
   {
     icon: ICONS.compass,
     role: 'Security or operations manager',
     org: 'Offshore operators, insurers',
     need: 'Keep an eye on vessel activity near offshore assets and review incidents.',
-    when: 'Accelerator',
   },
   {
     icon: ICONS.bookOpen,
     role: 'Researcher',
     org: 'NIOMR, universities, NGOs',
     need: 'Explore fishing and ocean activity data for independent research and reporting.',
-    when: 'Open access',
+  },
+  {
+    icon: ICONS.shieldCheck,
+    role: 'Government security agency',
+    org: 'Nigerian Navy, maritime security & enforcement units',
+    need: 'Monitor offshore vessel movements, review flagged patterns, and share verified briefings across agencies.',
   },
 ]
 
@@ -108,9 +109,6 @@ export function Audience() {
             Built for people who need{' '}
             <span className="text-[var(--blue-600)]">answers about ships at sea.</span>
           </h2>
-          <p className="mt-3 text-[16px] leading-relaxed text-[var(--ink-600)]">
-            We&apos;re starting with teams who need clear answers about vessel activity without access to classified systems. Security agencies can come later.
-          </p>
         </div>
 
         {/* Real-world question examples */}
@@ -139,14 +137,9 @@ export function Audience() {
               className="audience-card flex flex-col justify-between rounded-[16px] border border-[var(--blue-200)] bg-[var(--white)] p-6 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--blue-500)] hover:shadow-[var(--shadow-float)]"
             >
               <div>
-                <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--blue-200)] bg-[var(--blue-100)] text-[var(--navy-700)]">
-                    <Icon icon={item.icon} width={20} height={20} aria-hidden="true" />
-                  </span>
-                  <span className="rounded-full bg-[var(--blue-50)] px-3 py-1 text-[12px] font-semibold text-[var(--ink-600)] border border-[var(--blue-200)]">
-                    {item.when}
-                  </span>
-                </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--blue-200)] bg-[var(--blue-100)] text-[var(--navy-700)]">
+                  <Icon icon={item.icon} width={20} height={20} aria-hidden="true" />
+                </span>
 
                 <h3 className="mt-4 text-[17px] font-bold text-[var(--navy-900)]">
                   {item.role}

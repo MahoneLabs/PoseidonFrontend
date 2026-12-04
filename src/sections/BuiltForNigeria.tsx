@@ -2,10 +2,30 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Icon } from '@iconify/react'
-import nigeriaPortAerial from '../assets/images/nigeria-port-aerial.jpg'
+import lagosImg from '../assets/images/ports/apapa.jpg'
+import apapaImg from '../assets/images/ports/tin-can.jpg'
+import tinCanImg from '../assets/images/ports/onne.jpg'
+import lekkiImg from '../assets/images/ports/lekki.jpg'
+import escravosImg from '../assets/images/ports/escravos.jpg'
+import bonnyImg from '../assets/images/ports/bonny.jpg'
+import onneImg from '../assets/images/ports/qua-iboe.jpg'
+import quaIboeImg from '../assets/images/hero-cargo-ocean.jpg'
+import calabarImg from '../assets/images/cta-ocean-surface.jpg'
 import { ICONS } from '../lib/icons'
 import { NIGERIAN_PLACES } from '../assets/nigeriaGeo'
 import { useLandingStore } from '../state/useLandingStore'
+
+const PORT_IMAGES: Record<string, string> = {
+  lagos: lagosImg,
+  apapa: apapaImg,
+  'tin-can': tinCanImg,
+  lekki: lekkiImg,
+  escravos: escravosImg,
+  bonny: bonnyImg,
+  onne: onneImg,
+  'qua-iboe': quaIboeImg,
+  calabar: calabarImg,
+}
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -86,21 +106,24 @@ export function BuiltForNigeria() {
             <span className="text-[var(--blue-600)]">waters and ports.</span>
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[var(--ink-600)] sm:text-[16px]">
-            Coverage across Nigeria&apos;s coastline, major ports, and offshore terminals — from Lagos and Lekki to Escravos, Bonny, and Calabar.
+            Coverage across Nigeria&apos;s coastline, major ports, and offshore terminals, from Lagos and Lekki to Escravos, Bonny, and Calabar.
           </p>
         </div>
 
         {/* Main Bento Card: Photo + Interactive Port Explorer */}
         <div className="nigeria-reveal mt-12 overflow-hidden rounded-[20px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-float)]">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Aerial Port Photo */}
-            <div className="relative lg:col-span-7">
+            {/* Dynamic Port Photo (changes smoothly when clicking any port pill) */}
+            <div className="relative overflow-hidden bg-[var(--navy-900)] lg:col-span-7">
               <img
-                src={nigeriaPortAerial}
-                alt="Aerial view of a West African deep-sea container port and Atlantic coastline"
-                loading="lazy"
-                className="h-[280px] w-full object-cover sm:h-[380px] lg:h-full"
+                key={portObj.id}
+                src={PORT_IMAGES[portObj.id] ?? lekkiImg}
+                alt={`${portObj.name}: ${portObj.role}`}
+                className="animate-toast-enter h-[280px] w-full object-cover sm:h-[380px] lg:h-full"
               />
+              <div className="pointer-events-none absolute left-4 top-4 rounded-full border border-[var(--white)]/20 bg-[var(--navy-900-glass)] px-3 py-1 text-[12px] font-bold text-[var(--white)] backdrop-blur-md">
+                {portObj.name}
+              </div>
             </div>
 
             {/* Right Interactive Port Panel */}

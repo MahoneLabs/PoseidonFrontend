@@ -12,6 +12,7 @@ import { Detection } from '../sections/Detection'
 import { Trust } from '../sections/Trust'
 import { Audience } from '../sections/Audience'
 import { BuiltForNigeria } from '../sections/BuiltForNigeria'
+import { Faq } from '../sections/Faq'
 import { Cta } from '../sections/Cta'
 import { Footer } from '../sections/Footer'
 
@@ -39,6 +40,7 @@ export function App() {
         <Trust />
         <Audience />
         <BuiltForNigeria />
+        <Faq />
         <Cta />
       </main>
 

@@ -91,11 +91,11 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5 text-[14px] text-[var(--blue-300)]/75">
                 <li>
                   <a
-                    href="#problem"
-                    onClick={(e) => handleAnchor(e, '#problem')}
+                    href="#faq"
+                    onClick={(e) => handleAnchor(e, '#faq')}
                     className="transition-colors hover:text-[var(--white)]"
                   >
-                    Impact
+                    FAQ
                   </a>
                 </li>
                 <li>
@@ -133,7 +133,7 @@ export function Footer() {
         {/* Bottom Divider + Legal / Location Row */}
         <div className="mt-14 flex flex-col justify-between gap-3 border-t border-[var(--white)]/12 pt-6 text-[12px] text-[var(--blue-300)]/65 md:flex-row md:items-center">
           <p>
-            &copy; 2026 Poseidon. Data from Global Fishing Watch (CC BY-NC 4.0); EEZ from Marine Regions (CC BY 4.0); coastline from Natural Earth.
+            &copy; 2026 Poseidon. 
           </p>
           <p className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <Icon icon={ICONS.mapPin} width={14} height={14} aria-hidden="true" />

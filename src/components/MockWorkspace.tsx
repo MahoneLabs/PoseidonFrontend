@@ -40,7 +40,7 @@ export const MOCK_EVENTS: MockEventRow[] = [
     startUtc: '2026-10-14 02:15 UTC',
     duration: '14 h',
     distanceNm: 63,
-    rule: 'AIS off for 14 h, began 63 NM offshore (rule: 12 h or more, 50 NM or more)',
+    rule: 'Tracker off for 14 hours, starting 63 nautical miles offshore (rule: 12+ hours, 50+ NM offshore)',
     lon: 4.55,
     lat: 4.15,
     endLon: 5.42,
@@ -55,7 +55,7 @@ export const MOCK_EVENTS: MockEventRow[] = [
     startUtc: '2026-10-16 11:40 UTC',
     duration: '9.5 h',
     distanceNm: 38,
-    rule: 'Speed under 2 kn for 9.5 h, 38 NM offshore (rule: under 2 kn, 20 NM or more)',
+    rule: 'Drifting under 2 knots for 9.5 hours, 38 nautical miles offshore (rule: under 2 knots, 20+ NM)',
     lon: 6.55,
     lat: 3.45,
   },
@@ -68,7 +68,7 @@ export const MOCK_EVENTS: MockEventRow[] = [
     startUtc: '2026-10-19 18:05 UTC',
     duration: '3.2 h',
     distanceNm: 44,
-    rule: 'Within 500 m of second vessel for 3.2 h (rule: within 500 m for 2 h or more)',
+    rule: 'Stayed within 500 m of another ship for 3.2 hours (rule: within 500 m for 2+ hours)',
     lon: 5.05,
     lat: 4.72,
   },
@@ -81,7 +81,7 @@ export const MOCK_EVENTS: MockEventRow[] = [
     startUtc: '2026-10-21 05:30 UTC',
     duration: '4.1 h',
     distanceNm: 3,
-    rule: 'Trawling pattern 3 NM from coast (rule: inside 5 NM, Sea Fisheries Regulations 1992)',
+    rule: 'Trawling spotted 3 nautical miles from shore (rule: inside 5 NM coastal zone, 1992 Regulations)',
     lon: 4.28,
     lat: 6.26,
   },
@@ -127,7 +127,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-bg)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--warning-fg)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--warning-fg)]" aria-hidden="true" />
-            Offline replay
+            Works offline
           </span>
           <span
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-all duration-200 ${
@@ -155,22 +155,22 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
             {/* Analyst Question Bubble */}
             <div className="rounded-[10px] border border-[var(--blue-200)] bg-[var(--blue-100)] p-3">
               <p className="text-[13px] font-semibold text-[var(--navy-900)]">
-                Which vessels switched off AIS inside our EEZ in the last 90 days?
+                Which ships turned off their tracker in Nigerian waters in the last 90 days?
               </p>
             </div>
 
             {/* Assistant Answer Bubble with Tool Chip */}
             <div className="rounded-[10px] border border-[var(--blue-200)] bg-[var(--white)] p-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--blue-200)] bg-[var(--blue-100)] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[var(--navy-700)]">
-                  ais_gaps, EEZ, last 90 days
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--blue-200)] bg-[var(--blue-100)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--navy-700)]">
+                  Tracker off · Nigerian waters · 90 days
                 </span>
               </div>
               <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-600)]">
-                Found <strong className="text-[var(--ink-900)]">4 patterns flagged for review</strong> across the Nigerian EEZ between 2026-08-01 and 2026-10-30 UTC.
+                Found <strong className="text-[var(--ink-900)]">4 ships worth a closer look</strong> in Nigerian waters between Aug and Oct 2026 (UTC).
               </p>
               <p className="mt-2 text-[12px] text-[var(--ink-500)]">
-                Vessels under about 15 m and canoes without AIS are not visible.
+                Small boats under 15 m and canoes without trackers are not visible.
               </p>
             </div>
           </div>
@@ -312,12 +312,12 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                 <div className="space-y-2.5">
                   <div className="rounded-[8px] bg-[var(--navy-900)] px-3 py-2 text-[var(--white)]">
                     <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--blue-300)]">
-                      Cited Briefing
+                      Summary Briefing
                     </p>
-                    <p className="text-[13px] font-bold">Nigerian EEZ Review</p>
+                    <p className="text-[13px] font-bold">Nigerian Waters Review</p>
                   </div>
                   <p className="text-[12px] leading-relaxed text-[var(--ink-900)]">
-                    MV LAGOS TRADER recorded an AIS gap of 14 h starting 63 NM offshore
+                    MV LAGOS TRADER had its tracker off for 14 hours starting 63 NM offshore
                     <CitationChip
                       rowId="R-014"
                       active={selectedId === 'R-014'}
@@ -326,7 +326,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                     .
                   </p>
                   <p className="text-[12px] leading-relaxed text-[var(--ink-900)]">
-                    FV LEKKI HARVEST showed a trawling pattern 3 NM from the coast
+                    FV LEKKI HARVEST showed trawling activity 3 NM from the coast
                     <CitationChip
                       rowId="R-031"
                       active={selectedId === 'R-031'}
@@ -351,7 +351,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                     {selectedRow.vessel}
                   </p>
                   <p className="font-mono text-[12px] text-[var(--ink-500)] tabular-nums">
-                    MMSI {selectedRow.mmsi} • {selectedRow.flag}
+                    Ship ID {selectedRow.mmsi} • {selectedRow.flag}
                   </p>
                   <p className="text-[12px] leading-relaxed text-[var(--ink-600)]">
                     {selectedRow.rule}
@@ -383,24 +383,24 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                     : 'text-[var(--ink-500)]'
                 }
               >
-                Sources & Thresholds
+                Sources & Rules
               </span>
             </div>
 
             {activeDockTab === 'sources' ? (
               <div className="grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-2">
                 <div className="rounded-[8px] border border-[var(--blue-200)] bg-[var(--blue-50)] p-3">
-                  <p className="text-[12px] font-bold text-[var(--navy-700)]">Tool & Arguments</p>
-                  <p className="mt-1 font-mono text-[12px] text-[var(--ink-900)]">
-                    ais_gaps(zone=&quot;NGA_EEZ&quot;, days=90, min_hours=12, min_nm=50)
+                  <p className="text-[12px] font-bold text-[var(--navy-700)]">What was checked</p>
+                  <p className="mt-1 text-[12px] text-[var(--ink-900)]">
+                    Ships with tracker off in Nigerian waters (last 90 days, 12+ hours, 50+ NM offshore)
                   </p>
                 </div>
                 <div className="rounded-[8px] border border-[var(--blue-200)] bg-[var(--blue-50)] p-3">
                   <p className="text-[12px] font-bold text-[var(--navy-700)]">
-                    Dataset, Licence & Threshold Citation
+                    Where this data comes from
                   </p>
                   <p className="mt-1 text-[12px] text-[var(--ink-600)]">
-                    Global Fishing Watch (CC BY-NC 4.0); Marine Regions EEZ (CC BY 4.0). Threshold: Global Fishing Watch caveat & Sea Fisheries Regulations 1992.
+                    Global Fishing Watch (CC BY-NC 4.0); Marine Regions boundary (CC BY 4.0); Sea Fisheries Regulations 1992.
                   </p>
                 </div>
               </div>

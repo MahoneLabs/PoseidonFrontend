@@ -9,7 +9,7 @@ const TRUST_ROWS = [
     id: 'R-014',
     vessel: 'MV LAGOS TRADER',
     mmsi: '657204810',
-    event: 'AIS gap • 14 h',
+    event: 'Tracker off · 14 hours',
     location: '63 NM offshore',
     timeUtc: '2026-10-14 02:15 UTC',
   },
@@ -17,7 +17,7 @@ const TRUST_ROWS = [
     id: 'R-019',
     vessel: 'MT BONNY CREST',
     mmsi: '657819204',
-    event: 'Loitering • 9.5 h',
+    event: 'Stopped offshore · 9.5 hours',
     location: '38 NM off Bonny',
     timeUtc: '2026-10-16 11:40 UTC',
   },
@@ -25,7 +25,7 @@ const TRUST_ROWS = [
     id: 'R-031',
     vessel: 'FV LEKKI HARVEST',
     mmsi: '657441098',
-    event: 'Inshore pattern • 4.1 h',
+    event: 'Coastal fishing · 4.1 hours',
     location: '3 NM off Lekki',
     timeUtc: '2026-10-21 05:30 UTC',
   },
@@ -40,7 +40,7 @@ const TRUST_PRINCIPLES = [
   {
     icon: ICONS.scale,
     title: 'Every flag labelled "For review"',
-    body: 'Poseidon highlights patterns for human judgement using neutral wording and neutral badges — never accusatory labels.',
+    body: 'Poseidon highlights patterns for human judgement using neutral wording and neutral badges, never accusatory labels.',
   },
   {
     icon: ICONS.fileText,
@@ -71,8 +71,8 @@ export function Trust() {
             id="trust-heading"
             className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
           >
-            Every sentence links to{' '}
-            <span className="text-[var(--blue-600)]">its data row.</span>
+            Every fact links back to{' '}
+            <span className="text-[var(--blue-600)]">its ship record.</span>
           </h2>
         </div>
 
@@ -86,22 +86,22 @@ export function Trust() {
                     Briefing Excerpt
                   </p>
                   <p className="text-[15px] font-bold">
-                    Nigerian EEZ Pattern Summary (Oct 2026 UTC)
+                    Nigerian Waters Summary (Oct 2026 UTC)
                   </p>
                 </div>
-                <span className="font-mono text-[12px] text-[var(--blue-300)]">Hover a chip</span>
+                <span className="font-mono text-[12px] text-[var(--blue-300)]">Hover a tag</span>
               </div>
 
               <div className="space-y-3.5 p-5 text-[14px] leading-relaxed text-[var(--ink-900)]">
                 <p>
-                  <strong>Confirmed facts:</strong> MV LAGOS TRADER stopped broadcasting AIS for 14 h starting 63 NM offshore on 14 October 2026 UTC
+                  <strong>Verified facts:</strong> MV LAGOS TRADER turned off its ship tracker for 14 hours starting 63 nautical miles offshore on 14 October 2026 UTC
                   <CitationChip
                     rowId="R-014"
                     active={activeRowId === 'R-014'}
                     onHover={setActiveRowId}
                     onSelect={setActiveRowId}
                   />
-                  . Two days later, MT BONNY CREST remained below 2 kn for 9.5 h at 38 NM off Bonny
+                  . Two days later, MT BONNY CREST drifted slowly under 2 knots for 9.5 hours at 38 nautical miles off Bonny
                   <CitationChip
                     rowId="R-019"
                     active={activeRowId === 'R-019'}
@@ -111,7 +111,7 @@ export function Trust() {
                   .
                 </p>
                 <p>
-                  <strong>Analytical observation:</strong> A trawling pattern was detected 3 NM off Lekki inside the 5 NM inshore corridor governed by the Sea Fisheries Regulations 1992
+                  <strong>Review note:</strong> Trawling activity was spotted 3 nautical miles off Lekki inside the 5 nautical mile coastal zone protected by the Sea Fisheries Regulations 1992
                   <CitationChip
                     rowId="R-031"
                     active={activeRowId === 'R-031'}
@@ -132,7 +132,7 @@ export function Trust() {
                   </caption>
                   <thead className="bg-[var(--blue-100)] text-[12px] font-bold text-[var(--navy-700)]">
                     <tr>
-                      <th scope="col" className="px-3.5 py-2.5">Row</th>
+                      <th scope="col" className="px-3.5 py-2.5">Ref</th>
                       <th scope="col" className="px-3.5 py-2.5">Vessel</th>
                       <th scope="col" className="px-3.5 py-2.5">Pattern</th>
                       <th scope="col" className="px-3.5 py-2.5">Start (UTC)</th>
@@ -226,7 +226,7 @@ export function Trust() {
                     Honest data limits
                   </p>
                   <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink-600)]">
-                    Boats under about 15 m and canoes without AIS are not visible, and some ships switch off AIS for safety.
+                    Small boats under about 15 metres and canoes without ship trackers are not visible, and some ships switch off their tracker for safety.
                   </p>
                 </div>
               </div>

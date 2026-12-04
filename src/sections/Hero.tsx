@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Icon } from '@iconify/react'
@@ -9,6 +9,8 @@ import { ForReviewChip } from '../components/ForReviewChip'
 import { ICONS } from '../lib/icons'
 import { scrollToAnchor } from '../hooks/useLenis'
 import { useLandingStore } from '../state/useLandingStore'
+
+const HeroOceanPhotoCanvas = lazy(() => import('../scenes/HeroOceanPhotoCanvas'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -128,18 +130,23 @@ export function Hero() {
       aria-labelledby="hero-heading"
       className="relative flex min-h-screen items-center overflow-hidden bg-[var(--navy-900)] pt-28 pb-16"
     >
-      {/* Full-bleed living real ocean + cargo ship photograph */}
+      {/* Full-bleed real cargo-ship ocean photograph + live WebGL wave animation shader */}
       <div
         ref={bgParallaxRef}
         aria-hidden="true"
         className="pointer-events-none absolute -inset-4 will-change-transform"
       >
+        {/* Instant first-paint photograph (also serves as reduced-motion fallback) */}
         <img
           src={heroCargoOcean}
           alt=""
           fetchPriority="high"
-          className="animate-ocean-swell h-full w-full object-cover object-[68%_center]"
+          className="h-full w-full object-cover object-[64%_center]"
         />
+        {/* 60fps WebGL water-wave & ship-swell animation over the real photograph */}
+        <Suspense fallback={null}>
+          <HeroOceanPhotoCanvas />
+        </Suspense>
       </div>
 
       {/* Flat translucent readability tint */}
@@ -158,16 +165,6 @@ export function Hero() {
       >
         {/* Left: Bold two-tone headline + concise subhead + pill CTAs */}
         <div className="lg:col-span-7">
-          <div className="hero-reveal mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--white)]/15 bg-[var(--navy-900-glass)] px-3.5 py-1.5 backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--blue-300)] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--blue-300)]" />
-            </span>
-            <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--blue-100)]">
-              Nigerian Waters &middot; Maritime Intelligence
-            </span>
-          </div>
-
           <h1
             id="hero-heading"
             className="hero-reveal text-[44px] font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--white)] sm:text-[58px] lg:text-[66px]"
@@ -179,7 +176,7 @@ export function Hero() {
           </h1>
 
           <p className="hero-reveal mt-6 max-w-xl text-[17px] leading-relaxed text-[var(--blue-100)]/90 sm:text-[18px]">
-            Global Fishing Watch sees the ships. Poseidon tells a Nigerian analyst which ones matter and why — with a linked map, traceable sources, and a cited briefing in plain English.
+            Global Fishing Watch sees the ships. Poseidon tells a Nigerian analyst which ones matter and why, with a linked map, traceable sources, and a cited briefing in plain English.
           </p>
 
           <div className="hero-reveal mt-8 flex flex-wrap items-center gap-3.5">
@@ -212,19 +209,17 @@ export function Hero() {
           {[cardPrimary, cardSecondary].map((card, idx) => (
             <div
               key={`${card.id}-${idx}`}
-              className={`animate-toast-enter w-full max-w-sm rounded-[16px] border p-4 backdrop-blur-md ${
-                idx === 0 && card.accent === 'amber'
+              className={`animate-toast-enter w-full max-w-sm rounded-[16px] border p-4 backdrop-blur-md ${idx === 0 && card.accent === 'amber'
                   ? 'border-[var(--event-ais-gap)]/55 bg-[var(--navy-900-card)]'
                   : 'border-[var(--white)]/15 bg-[var(--navy-900-glass)]'
-              }`}
+                }`}
             >
               <div className="flex items-start gap-3">
                 <span
-                  className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                    card.accent === 'amber'
+                  className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${card.accent === 'amber'
                       ? 'border-[var(--event-ais-gap)]/50 bg-[var(--event-ais-gap)]/15 text-[var(--event-ais-gap)]'
                       : 'border-[var(--blue-300)]/30 bg-[var(--blue-500)]/15 text-[var(--blue-300)]'
-                  }`}
+                    }`}
                 >
                   <Icon icon={card.icon} width={18} height={18} aria-hidden="true" />
                 </span>

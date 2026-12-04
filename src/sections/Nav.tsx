@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: '#detection', label: 'Detection' },
   { href: '#journey', label: 'How it works' },
   { href: '#nigeria', label: 'Coverage' },
+  { href: '#faq', label: 'FAQ' },
 ]
 
 export function Nav() {

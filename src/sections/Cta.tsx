@@ -96,7 +96,7 @@ export function Cta() {
               </div>
               <p className="mt-2 text-[16px] font-bold">Pilot request recorded locally</p>
               <p className="mt-1 text-[13px] text-[var(--blue-100)]">
-                Saved <span className="font-mono text-[var(--blue-300)]">{email}</span> for the offline prototype walkthrough.
+                Saved <span className="font-mono text-[var(--blue-300)]">{email}</span> for your Poseidon walkthrough.
               </p>
             </div>
           ) : (

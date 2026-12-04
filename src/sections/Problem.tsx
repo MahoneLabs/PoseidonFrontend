@@ -15,7 +15,7 @@ const STATS = [
         prefix="$"
         suffix="M"
         rangeTo={450}
-        rangePrefix="–$"
+        rangePrefix=" to $"
         rangeSuffix="M+"
       />
     ),
@@ -37,41 +37,11 @@ export function Problem() {
   return (
     <section
       id="problem"
-      aria-labelledby="problem-heading"
-      className="border-b border-[var(--blue-200)] bg-[var(--white)] py-20 sm:py-24"
+      aria-label="Key maritime figures"
+      className="border-b border-[var(--blue-200)] bg-[var(--white)] py-14 sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-6">
-            <p className="inline-flex items-center gap-2 text-[13px] font-bold text-[var(--blue-600)]">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-[var(--blue-600)]"
-                aria-hidden="true"
-              />
-              The problem
-            </p>
-            <h2
-              id="problem-heading"
-              className="mt-2.5 text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[var(--navy-900)] sm:text-[38px]"
-            >
-              The vessel data exists.{' '}
-              <span className="text-[var(--blue-600)]">
-                Reading it shouldn&apos;t take code.
-              </span>
-            </h2>
-          </div>
-
-          <div className="space-y-3 text-[15px] leading-relaxed text-[var(--ink-600)] lg:col-span-6">
-            <p>
-              At the BEAP launch in September, NIMASA&apos;s Director-General noted that Nigeria captures less than 3% of the value moving through its own waters. Global Fishing Watch already publishes vessel activity openly, and Nigeria has joined Norway&apos;s Blue Justice programme for satellite ship tracking.
-            </p>
-            <p>
-              The challenge is that this information sits spread across separate agencies and systems — and getting useful answers out of it usually requires specialists who can write code or operate complex mapping software.
-            </p>
-          </div>
-        </div>
-
-        <ul className="mt-12 grid grid-cols-1 gap-5 border-t border-[var(--blue-200)] pt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STATS.map((stat) => (
             <li
               key={stat.id}
@@ -86,10 +56,6 @@ export function Problem() {
             </li>
           ))}
         </ul>
-
-        <p className="mt-5 text-[12px] font-semibold text-[var(--ink-500)]">
-          Source: Poseidon PRD, 2026 &middot; NIMASA BEAP Launch
-        </p>
       </div>
     </section>
   )

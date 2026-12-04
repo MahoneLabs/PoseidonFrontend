@@ -19,7 +19,7 @@ const DATA_SOURCES = [
   {
     name: 'Natural Earth',
     licence: 'Public Domain',
-    role: 'Bundled offline vector coastlines and landmass geometry — zero third-party map tiles required at runtime.',
+    role: 'Bundled offline coastlines and landmass maps with zero third-party map tiles required at runtime.',
     credit: 'Coastline from Natural Earth.',
   },
   {

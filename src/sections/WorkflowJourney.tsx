@@ -12,7 +12,7 @@ const JOURNEY_STAGES = [
     icon: ICONS.search,
     title: 'Ask in plain English',
     description:
-      'Type a simple question about ships turning off their trackers, stopping far offshore, meeting at sea, or fishing near the coast — no spreadsheets or coding required.',
+      'Type a simple question about ships turning off their trackers, stopping far offshore, meeting at sea, or fishing near the coast. No spreadsheets or coding required.',
     tags: ['Plain English', 'Sample questions', 'No coding'],
     note: 'Poseidon runs a checked search and shows you exactly what it looked up.',
   },
@@ -32,7 +32,7 @@ const JOURNEY_STAGES = [
     icon: ICONS.mapPin,
     title: 'Map and list linked',
     description:
-      'Flagged ships, dashed gap lines, and Nigeria’s maritime zones appear on a map that works without internet — linked directly to the results list.',
+      'Flagged ships, dashed gap lines, and Nigeria’s maritime zones appear on a map that works without internet, linked directly to the results list.',
     tags: ['Works offline', 'Click to highlight', 'Clear shapes'],
     note: 'Clicking any vessel in the list highlights it on the map immediately.',
   },

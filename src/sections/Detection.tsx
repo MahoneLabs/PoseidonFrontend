@@ -53,7 +53,7 @@ function RuleTrajectoryGraphic({ type }: { type: EventType }) {
           <circle cx="110" cy="38" r="18" fill={color} opacity="0.14" />
           <polygon points="110,29 119,38 110,47 101,38" fill={color} />
           <text x="136" y="42" fontSize="10" fontFamily="var(--font-mono)" fill="var(--navy-700)">
-            &lt; 2 kn &middot; 20 NM+
+            &lt; 2 knots &middot; 20 NM+
           </text>
         </>
       )}
@@ -145,7 +145,7 @@ export function Detection() {
             </h2>
           </div>
           <p className="max-w-md text-[14px] leading-relaxed text-[var(--ink-600)]">
-            Every event pairs a distinct geometric marker with a published threshold and a neutral <strong className="text-[var(--navy-700)]">For review</strong> badge.
+            Each alert uses its own clear shape, a simple published rule, and a neutral <strong className="text-[var(--navy-700)]">For review</strong> badge.
           </p>
         </div>
 
