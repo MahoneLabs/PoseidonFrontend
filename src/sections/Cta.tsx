@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { z } from 'zod'
 import { Icon } from '@iconify/react'
 import ctaOceanSurface from '../assets/images/cta-ocean-surface.jpg'
@@ -6,6 +6,8 @@ import { OceanTelemetryCanvas } from '../components/OceanTelemetryCanvas'
 import { MagneticButton } from '../components/MagneticButton'
 import { ICONS } from '../lib/icons'
 import { useLandingStore } from '../state/useLandingStore'
+
+const HeroOceanPhotoCanvas = lazy(() => import('../scenes/HeroOceanPhotoCanvas'))
 
 const pilotEmailSchema = z.object({
   email: z
@@ -57,15 +59,24 @@ export function Cta() {
       aria-labelledby="cta-heading"
       className="relative overflow-hidden bg-[var(--navy-900)] py-24 sm:py-32 text-[var(--white)]"
     >
-      {/* Ocean surface photograph with flat dark tint (no gradients) */}
+      {/* Live animated twilight ocean wave shader + static fallback */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <img
           src={ctaOceanSurface}
           alt=""
           loading="lazy"
-          className="animate-ocean-swell h-full w-full object-cover opacity-55"
+          className="h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-[var(--navy-900)]/72" />
+        <Suspense fallback={null}>
+          <HeroOceanPhotoCanvas
+            imageSrc={ctaOceanSurface}
+            hasShip={false}
+            horizonY={0.96}
+            anchorX={0.5}
+            className="opacity-65"
+          />
+        </Suspense>
+        <div className="absolute inset-0 bg-[var(--navy-900)]/65" />
       </div>
 
       {/* Calm animated ocean orbital lanes & drifting telemetry particles */}
