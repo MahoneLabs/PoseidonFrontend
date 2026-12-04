@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Icon } from '@iconify/react'
 import { LogoLockup } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
@@ -108,13 +109,12 @@ export function Footer() {
                   </button>
                 </li>
                 <li>
-                  <a
-                    href="#cta"
-                    onClick={(e) => handleAnchor(e, '#cta')}
+                  <Link
+                    to="/app"
                     className="transition-colors hover:text-[var(--white)]"
                   >
                     Get started
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <a

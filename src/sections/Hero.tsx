@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Icon } from '@iconify/react'
@@ -7,7 +8,6 @@ import { OceanTelemetryCanvas } from '../components/OceanTelemetryCanvas'
 import { MagneticButton } from '../components/MagneticButton'
 import { ForReviewChip } from '../components/ForReviewChip'
 import { ICONS } from '../lib/icons'
-import { scrollToAnchor } from '../hooks/useLenis'
 import { useLandingStore } from '../state/useLandingStore'
 
 const HeroOceanPhotoCanvas = lazy(() => import('../scenes/HeroOceanPhotoCanvas'))
@@ -50,6 +50,7 @@ const LIVE_FEED_EVENTS = [
 ]
 
 export function Hero() {
+  const navigate = useNavigate()
   const sectionRef = useRef<HTMLElement | null>(null)
   const bgParallaxRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -183,7 +184,7 @@ export function Hero() {
             <MagneticButton className="w-full sm:w-auto">
               <button
                 type="button"
-                onClick={() => scrollToAnchor('#cta')}
+                onClick={() => navigate('/app')}
                 className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--blue-600)] px-6 py-3.5 text-[15px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] transition-all duration-200 hover:bg-[var(--navy-700)] sm:w-auto"
               >
                 Get started

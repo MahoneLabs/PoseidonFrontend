@@ -1,0 +1,91 @@
+import axios from 'axios'
+import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios'
+import type { APISuccessResponse } from './types'
+import { showErrorToast } from '../utils/toast'
+
+// Prioritize absolute URL from .env (if provided), fallback to relative origin
+const RAW_BASE_URL = (import.meta.env['VITE_API_URL'] as string | undefined) || ''
+const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '')
+
+const defaultHeaders: Record<string, string> = {
+  'Content-Type': 'application/json',
+  Accept: 'application/json',
+}
+
+const instance = axios.create({
+  baseURL: BASE_URL,
+  headers: defaultHeaders,
+  timeout: 60000,
+  withCredentials: false,
+})
+
+// Response interceptor
+instance.interceptors.response.use(
+  ({ data }: AxiosResponse<APISuccessResponse>): AxiosResponse<APISuccessResponse> => {
+    return data as unknown as AxiosResponse<APISuccessResponse>
+  },
+  (error: AxiosError<Record<string, unknown>>) => {
+    if (axios.isCancel(error)) {
+      return Promise.reject(error)
+    }
+
+    if (error.response?.status === 429) {
+      showErrorToast('Too many requests. Please wait a moment and try again.')
+    }
+
+    // Check for network connectivity on Web
+    if (!error.response) {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const msg = 'Network error. Please check your internet connection.'
+        showErrorToast(msg)
+        const friendly = {
+          response: { data: { message: msg }, status: null },
+          message: msg,
+        }
+        return Promise.reject(friendly)
+      }
+      showErrorToast('Could not reach the Poseidon server.')
+      return Promise.reject(error)
+    }
+
+    if (error.response) {
+      return Promise.reject(error.response.data)
+    }
+
+    showErrorToast('An error was encountered.')
+    return Promise.reject(null)
+  },
+)
+
+// Helper to determine if data is FormData
+const isFormData = (data: unknown): data is FormData => {
+  return Boolean(data && typeof (data as FormData).append === 'function')
+}
+
+// Open-access request helper (Poseidon web app requires no authentication)
+export const unauthorizedRequest = async <T, K>(
+  method: 'POST' | 'GET' | 'PUT' | 'DELETE' | 'PATCH',
+  url: string,
+  data?: T,
+  signal?: AbortSignal,
+): Promise<K> => {
+  const isForm = isFormData(data)
+  const headers: Record<string, string> = isForm
+    ? { 'Content-Type': 'multipart/form-data' }
+    : { ...defaultHeaders }
+
+  const config: AxiosRequestConfig<T> = {
+    method,
+    url,
+    data: method === 'GET' ? undefined : data,
+    signal,
+    headers,
+  }
+
+  const response = (await instance.request(config)) as K
+  return response
+}
+
+export const authorizedRequest = unauthorizedRequest
+
+export default instance
