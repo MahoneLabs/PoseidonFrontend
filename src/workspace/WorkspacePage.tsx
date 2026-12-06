@@ -16,6 +16,7 @@ import { useWorkspaceStore } from '../state/useWorkspaceStore'
 import { AnswerCard } from './AnswerCard'
 import { BriefingModal } from './BriefingModal'
 import { VoiceHelpModal } from './VoiceHelpModal'
+import { VoiceWaveformBar } from '../components/VoiceWaveformBar'
 
 const STARTER_PROMPTS = [
   {
@@ -50,8 +51,6 @@ export function WorkspacePage() {
   const appendPendingTurn = useWorkspaceStore((s) => s.appendPendingTurn)
   const resolveTurnSuccess = useWorkspaceStore((s) => s.resolveTurnSuccess)
   const resolveTurnError = useWorkspaceStore((s) => s.resolveTurnError)
-  const readAloud = useWorkspaceStore((s) => s.readAloud)
-  const toggleReadAloud = useWorkspaceStore((s) => s.toggleReadAloud)
   const openBriefing = useWorkspaceStore((s) => s.openBriefing)
   const setVoiceHelpOpen = useWorkspaceStore((s) => s.setVoiceHelpOpen)
   const dispatchMapCommand = useWorkspaceStore((s) => s.dispatchMapCommand)
@@ -209,9 +208,6 @@ export function WorkspacePage() {
       })
       if (res?.data) {
         resolveTurnSuccess(sessionId, turnId, res.data)
-        if (readAloud && (res.data.speech || res.data.summary)) {
-          speak(res.data.speech || res.data.summary)
-        }
       } else {
         resolveTurnError(sessionId, turnId, 'No answer data was returned by the server.')
       }
@@ -476,39 +472,15 @@ export function WorkspacePage() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {isSpeaking && (
-              <button
-                type="button"
-                onClick={stopSpeaking}
-                aria-label="Stop speaking"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--danger)] px-3 py-1.5 text-[12px] font-semibold text-[var(--white)] hover:opacity-90"
-              >
-                <Icon icon={ICONS.square} width={11} height={11} aria-hidden="true" />
-                Stop
-              </button>
-            )}
             {lastAnswer && (
               <button
                 type="button"
-                onClick={() => {
-                  if (readAloud) stopSpeaking()
-                  toggleReadAloud()
-                }}
-                title={readAloud ? 'Read answers aloud: On' : 'Read answers aloud: Off'}
-                aria-label={readAloud ? 'Disable read answers aloud' : 'Enable read answers aloud'}
-                aria-pressed={readAloud}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-semibold transition-colors sm:px-3 ${
-                  readAloud
-                    ? 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)]'
-                    : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] hover:bg-[var(--blue-50)]'
-                }`}
+                onClick={() => speak(buildFullExplanationSpeech(lastAnswer, selectedEventId))}
+                title="Read latest answer aloud"
+                aria-label="Read latest answer aloud"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-50)] sm:px-3"
               >
-                <Icon
-                  icon={readAloud ? ICONS.volume2 : ICONS.volumeX}
-                  width={14}
-                  height={14}
-                  aria-hidden="true"
-                />
+                <Icon icon={ICONS.volume2} width={14} height={14} aria-hidden="true" />
                 <span className="hidden sm:inline">Read aloud</span>
               </button>
             )}
@@ -549,57 +521,51 @@ export function WorkspacePage() {
               {/* Centered ChatGPT-Style Pill Composer */}
               <form
                 onSubmit={handleFormSubmit}
-                className="mt-5 flex items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)] sm:mt-7 sm:gap-2 sm:p-2 sm:pl-5"
+                className={`mt-5 flex items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)] sm:mt-7 sm:gap-2 sm:p-2 ${
+                  voice.isRecording ? '' : 'pl-4 sm:pl-5'
+                }`}
               >
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={
-                    voice.isRecording
-                      ? `Listening… (${voice.elapsedSeconds}s / ${voice.maxSeconds}s) Tap stop when done`
-                      : transcribeIsPending
-                        ? 'Transcribing voice note…'
-                        : 'Ask Poseidon about ships, ports, or coastal activity…'
-                  }
-                  aria-label="Ask Poseidon a question"
-                  className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={voice.toggle}
-                  disabled={transcribeIsPending}
-                  title={
-                    voice.isRecording
-                      ? `Stop recording (${voice.elapsedSeconds}s)`
-                      : 'Speak a question or voice command'
-                  }
-                  aria-label={voice.isRecording ? 'Stop voice recording' : 'Start voice recording'}
-                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 ${
-                    voice.isRecording
-                      ? 'animate-pulse bg-[var(--danger)] px-3 text-[12px] font-bold text-[var(--white)]'
-                      : 'w-9 border border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] hover:bg-[var(--blue-100)] sm:w-10'
-                  }`}
-                >
-                  <Icon
-                    icon={voice.isRecording ? ICONS.square : ICONS.mic}
-                    width={voice.isRecording ? 13 : 17}
-                    height={voice.isRecording ? 13 : 17}
-                    aria-hidden="true"
+                {voice.isRecording ? (
+                  <VoiceWaveformBar
+                    levels={voice.levels}
+                    onCancel={voice.cancel}
+                    onStop={voice.stop}
                   />
-                  {voice.isRecording && (
-                    <span className="font-mono tabular-nums">{voice.elapsedSeconds}s</span>
-                  )}
-                </button>
-                <button
-                  type="submit"
-                  disabled={!input.trim() || askIsPending || voice.isRecording}
-                  aria-label="Send question"
-                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
-                >
-                  <Icon icon={ICONS.arrowRight} width={18} height={18} aria-hidden="true" />
-                </button>
+                ) : (
+                  <>
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={
+                        transcribeIsPending
+                          ? 'Transcribing voice note…'
+                          : 'Ask Poseidon about ships, ports, or coastal activity…'
+                      }
+                      aria-label="Ask Poseidon a question"
+                      className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={voice.toggle}
+                      disabled={transcribeIsPending}
+                      title="Speak a question or voice command"
+                      aria-label="Start voice recording"
+                      className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-100)] disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
+                    >
+                      <Icon icon={ICONS.mic} width={17} height={17} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={!input.trim() || askIsPending}
+                      aria-label="Send question"
+                      className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
+                    >
+                      <Icon icon={ICONS.arrowRight} width={18} height={18} aria-hidden="true" />
+                    </button>
+                  </>
+                )}
               </form>
 
               {/* Starter Prompt List */}
@@ -688,57 +654,51 @@ export function WorkspacePage() {
             <div className="shrink-0 border-t border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3">
               <form
                 onSubmit={handleFormSubmit}
-                className="mx-auto flex max-w-4xl items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)] sm:gap-2 sm:pl-5"
+                className={`mx-auto flex max-w-4xl items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)] sm:gap-2 ${
+                  voice.isRecording ? '' : 'pl-4 sm:pl-5'
+                }`}
               >
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={
-                    voice.isRecording
-                      ? `Listening… (${voice.elapsedSeconds}s / ${voice.maxSeconds}s) Tap stop when done`
-                      : transcribeIsPending
-                        ? 'Transcribing voice note…'
-                        : 'Ask a follow-up question or say a command…'
-                  }
-                  aria-label="Ask a follow-up question"
-                  className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none sm:text-[14px]"
-                />
-                <button
-                  type="button"
-                  onClick={voice.toggle}
-                  disabled={transcribeIsPending}
-                  title={
-                    voice.isRecording
-                      ? `Stop recording (${voice.elapsedSeconds}s)`
-                      : 'Speak a question or voice command'
-                  }
-                  aria-label={voice.isRecording ? 'Stop voice recording' : 'Start voice recording'}
-                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                    voice.isRecording
-                      ? 'animate-pulse bg-[var(--danger)] px-3 text-[12px] font-bold text-[var(--white)]'
-                      : 'w-9 border border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
-                  }`}
-                >
-                  <Icon
-                    icon={voice.isRecording ? ICONS.square : ICONS.mic}
-                    width={voice.isRecording ? 12 : 16}
-                    height={voice.isRecording ? 12 : 16}
-                    aria-hidden="true"
+                {voice.isRecording ? (
+                  <VoiceWaveformBar
+                    levels={voice.levels}
+                    onCancel={voice.cancel}
+                    onStop={voice.stop}
                   />
-                  {voice.isRecording && (
-                    <span className="font-mono tabular-nums">{voice.elapsedSeconds}s</span>
-                  )}
-                </button>
-                <button
-                  type="submit"
-                  disabled={!input.trim() || askIsPending || voice.isRecording}
-                  aria-label="Send follow-up question"
-                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Icon icon={ICONS.arrowRight} width={16} height={16} aria-hidden="true" />
-                </button>
+                ) : (
+                  <>
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={
+                        transcribeIsPending
+                          ? 'Transcribing voice note…'
+                          : 'Ask a follow-up question or say a command…'
+                      }
+                      aria-label="Ask a follow-up question"
+                      className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none sm:text-[14px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={voice.toggle}
+                      disabled={transcribeIsPending}
+                      title="Speak a question or voice command"
+                      aria-label="Start voice recording"
+                      className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-100)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Icon icon={ICONS.mic} width={16} height={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={!input.trim() || askIsPending}
+                      aria-label="Send follow-up question"
+                      className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Icon icon={ICONS.arrowRight} width={16} height={16} aria-hidden="true" />
+                    </button>
+                  </>
+                )}
               </form>
               <p className="mt-1.5 text-center text-[11px] text-[var(--ink-500)]">
                 Data from Global Fishing Watch (CC BY-NC 4.0) &middot; All times UTC
@@ -747,6 +707,31 @@ export function WorkspacePage() {
           </>
         )}
       </div>
+
+      {/* Always-accessible floating Stop Reading bar while Poseidon is speaking */}
+      {isSpeaking && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 right-4 z-[60] flex items-center gap-2.5 rounded-full border border-[var(--navy-700)] bg-[var(--navy-900)] py-2 pl-3.5 pr-2 text-[12px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] sm:bottom-6 sm:right-6"
+        >
+          <span className="inline-flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+            <span className="h-2 w-[2.5px] animate-pulse rounded-full bg-[var(--blue-300)]" />
+            <span className="h-3.5 w-[2.5px] animate-bounce rounded-full bg-[var(--blue-300)]" />
+            <span className="h-2.5 w-[2.5px] animate-pulse rounded-full bg-[var(--blue-300)]" />
+          </span>
+          <span>Reading aloud…</span>
+          <button
+            type="button"
+            onClick={stopSpeaking}
+            aria-label="Stop reading aloud"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--danger)] px-3 py-1 text-[12px] font-bold text-[var(--white)] transition-opacity hover:opacity-90"
+          >
+            <Icon icon={ICONS.square} width={10} height={10} aria-hidden="true" />
+            Stop
+          </button>
+        </div>
+      )}
 
       <BriefingModal />
       <VoiceHelpModal />

@@ -3,6 +3,7 @@ import { showPoseidonToast } from '../utils/toast'
 
 const MAX_RECORDING_MS = 15_000
 const MAX_AUDIO_BYTES = 1_000_000 // 1 MB backend limit
+const WAVEFORM_BARS = 48
 
 const PREFERRED_MIME_TYPES = [
   'audio/webm;codecs=opus',
@@ -21,9 +22,19 @@ function pickRecorderMimeType(): string | undefined {
 
 // ── Reactive speaking state store ─────────────────────────────────────────────
 let speakingState = false
+let speechSessionId = 0
+let speakingPollTimer: number | null = null
 const speakingListeners = new Set<() => void>()
 
+function clearSpeakingPoll() {
+  if (speakingPollTimer !== null) {
+    window.clearInterval(speakingPollTimer)
+    speakingPollTimer = null
+  }
+}
+
 function setSpeakingState(next: boolean) {
+  if (!next) clearSpeakingPoll()
   if (speakingState === next) return
   speakingState = next
   for (const fn of speakingListeners) fn()
@@ -82,9 +93,10 @@ function selectPreferredVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | un
 }
 
 /**
- * Stops any ongoing Web Speech API readout.
+ * Stops any ongoing Web Speech API readout immediately.
  */
 export function stopSpeaking(): void {
+  speechSessionId += 1
   setSpeakingState(false)
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
   try {
@@ -97,7 +109,7 @@ export function stopSpeaking(): void {
 /**
  * Reads Poseidon text aloud using the browser's SpeechSynthesis API.
  * Prefers Nigerian English (en-NG, e.g. Microsoft Edge's Abeo/Ezinne), then en-GB / en-US / en.
- * Automatically chunks long explanations so the entire screen narration plays smoothly.
+ * Automatically chunks long explanations and guards session IDs so Stop always stays visible.
  */
 export function speak(text?: string | null): void {
   if (!text || !text.trim()) return
@@ -105,6 +117,8 @@ export function speak(text?: string | null): void {
 
   try {
     const synth = window.speechSynthesis
+    const mySession = ++speechSessionId
+    clearSpeakingPoll()
     synth.cancel()
 
     const chunks = chunkSpeechText(text)
@@ -128,12 +142,28 @@ export function speak(text?: string | null): void {
       utterance.pitch = 1.0
 
       if (index === chunks.length - 1) {
-        utterance.onend = () => setSpeakingState(false)
+        utterance.onend = () => {
+          if (mySession === speechSessionId) setSpeakingState(false)
+        }
       }
-      utterance.onerror = () => setSpeakingState(false)
+      utterance.onerror = () => {
+        if (mySession === speechSessionId) setSpeakingState(false)
+      }
 
       synth.speak(utterance)
     })
+
+    // Safety poll in case browser finishes speech without firing onend
+    const startedAt = Date.now()
+    speakingPollTimer = window.setInterval(() => {
+      if (mySession !== speechSessionId) {
+        clearSpeakingPoll()
+        return
+      }
+      if (Date.now() - startedAt > 1200 && !synth.speaking && !synth.pending) {
+        setSpeakingState(false)
+      }
+    }, 500)
   } catch {
     setSpeakingState(false)
   }
@@ -144,23 +174,27 @@ export interface UseTapToSpeakOptions {
   maxDurationMs?: number
 }
 
+const EMPTY_LEVELS = Array.from({ length: WAVEFORM_BARS }, () => 0)
+
 /**
  * Tap-to-speak voice recorder hook for POST /api/transcribe.
- * Tap once to start, tap again to stop; auto-stops at 15 seconds.
- * Works on Chrome, Edge, Firefox, and Safari (over https:// or localhost).
+ * Captures real-time microphone amplitude levels for live waveform bars,
+ * supports cancel (discard) or stop (transcribe), and auto-stops at 15 seconds.
  */
 export function useTapToSpeak({
   onAudioReady,
   maxDurationMs = MAX_RECORDING_MS,
 }: UseTapToSpeakOptions) {
   const [isRecording, setIsRecording] = useState(false)
-  const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const [levels, setLevels] = useState<number[]>(EMPTY_LEVELS)
 
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const analyserRafRef = useRef<number | null>(null)
   const chunksRef = useRef<Blob[]>([])
+  const cancelledRef = useRef(false)
   const autoStopTimerRef = useRef<number | null>(null)
-  const tickTimerRef = useRef<number | null>(null)
   const onAudioReadyRef = useRef(onAudioReady)
 
   useEffect(() => {
@@ -173,14 +207,18 @@ export function useTapToSpeak({
     Boolean(navigator.mediaDevices?.getUserMedia) &&
     typeof MediaRecorder !== 'undefined'
 
-  const clearTimers = useCallback(() => {
+  const clearTimersAndAudio = useCallback(() => {
     if (autoStopTimerRef.current !== null) {
       window.clearTimeout(autoStopTimerRef.current)
       autoStopTimerRef.current = null
     }
-    if (tickTimerRef.current !== null) {
-      window.clearInterval(tickTimerRef.current)
-      tickTimerRef.current = null
+    if (analyserRafRef.current !== null) {
+      window.cancelAnimationFrame(analyserRafRef.current)
+      analyserRafRef.current = null
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => {})
+      audioCtxRef.current = null
     }
   }, [])
 
@@ -193,21 +231,28 @@ export function useTapToSpeak({
     }
   }, [])
 
-  const stop = useCallback(() => {
-    clearTimers()
-    const recorder = recorderRef.current
-    if (recorder && recorder.state !== 'inactive') {
-      try {
-        recorder.stop()
-      } catch {
+  const finishRecorder = useCallback(
+    (discard: boolean) => {
+      cancelledRef.current = discard
+      clearTimersAndAudio()
+      const recorder = recorderRef.current
+      if (recorder && recorder.state !== 'inactive') {
+        try {
+          recorder.stop()
+        } catch {
+          releaseStream()
+        }
+      } else {
         releaseStream()
       }
-    } else {
-      releaseStream()
-    }
-    setIsRecording(false)
-    setElapsedSeconds(0)
-  }, [clearTimers, releaseStream])
+      setIsRecording(false)
+      setLevels(EMPTY_LEVELS)
+    },
+    [clearTimersAndAudio, releaseStream],
+  )
+
+  const stop = useCallback(() => finishRecorder(false), [finishRecorder])
+  const cancel = useCallback(() => finishRecorder(true), [finishRecorder])
 
   const start = useCallback(async () => {
     if (!isSupported) {
@@ -226,13 +271,53 @@ export function useTapToSpeak({
       return
     }
 
-    // Stop any speech readout before listening so the mic doesn't record Poseidon's own voice
     stopSpeaking()
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       streamRef.current = stream
       chunksRef.current = []
+      cancelledRef.current = false
+
+      // Set up real-time Web Audio Analyser for live waveform bars
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (AudioCtx) {
+          const ctx = new AudioCtx()
+          const source = ctx.createMediaStreamSource(stream)
+          const analyser = ctx.createAnalyser()
+          analyser.fftSize = 256
+          source.connect(analyser)
+          audioCtxRef.current = ctx
+
+          const dataArray = new Uint8Array(analyser.fftSize)
+          let lastSampleAt = 0
+
+          const sampleWaveform = (now: number) => {
+            if (!audioCtxRef.current) return
+            if (now - lastSampleAt >= 55) {
+              lastSampleAt = now
+              analyser.getByteTimeDomainData(dataArray)
+              let sumSquares = 0
+              for (let i = 0; i < dataArray.length; i++) {
+                const v = (dataArray[i] - 128) / 128
+                sumSquares += v * v
+              }
+              const rms = Math.sqrt(sumSquares / dataArray.length)
+              // Boost speech sensitivity cleanly into 0..1 range
+              const normalized = rms < 0.015 ? 0 : Math.min(1, rms * 5.2)
+              setLevels((prev) => [...prev.slice(1), normalized])
+            }
+            analyserRafRef.current = window.requestAnimationFrame(sampleWaveform)
+          }
+
+          analyserRafRef.current = window.requestAnimationFrame(sampleWaveform)
+        }
+      } catch {
+        // Fallback silently if AudioContext is unavailable; recording still works
+      }
 
       const mimeType = pickRecorderMimeType()
       const recorder = mimeType
@@ -248,11 +333,16 @@ export function useTapToSpeak({
       }
 
       recorder.onstop = () => {
-        clearTimers()
+        clearTimersAndAudio()
         releaseStream()
         recorderRef.current = null
         setIsRecording(false)
-        setElapsedSeconds(0)
+        setLevels(EMPTY_LEVELS)
+
+        if (cancelledRef.current) {
+          chunksRef.current = []
+          return
+        }
 
         const rawType = recorder.mimeType || mimeType || 'audio/webm'
         const baseType = rawType.split(';')[0].trim() || 'audio/webm'
@@ -272,11 +362,11 @@ export function useTapToSpeak({
       }
 
       recorder.onerror = () => {
-        clearTimers()
+        clearTimersAndAudio()
         releaseStream()
         recorderRef.current = null
         setIsRecording(false)
-        setElapsedSeconds(0)
+        setLevels(EMPTY_LEVELS)
         showPoseidonToast(
           'error',
           'Could not record audio. Please check microphone permissions or type your question.',
@@ -285,20 +375,16 @@ export function useTapToSpeak({
 
       recorder.start()
       setIsRecording(true)
-      setElapsedSeconds(0)
-
-      const startedAt = Date.now()
-      tickTimerRef.current = window.setInterval(() => {
-        setElapsedSeconds(Math.min(15, Math.floor((Date.now() - startedAt) / 1000)))
-      }, 250)
+      setLevels(EMPTY_LEVELS)
 
       autoStopTimerRef.current = window.setTimeout(() => {
         stop()
       }, maxDurationMs)
     } catch (err: unknown) {
+      clearTimersAndAudio()
       releaseStream()
       setIsRecording(false)
-      setElapsedSeconds(0)
+      setLevels(EMPTY_LEVELS)
       const isDenied =
         err instanceof DOMException &&
         (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')
@@ -309,7 +395,7 @@ export function useTapToSpeak({
           : 'Could not access the microphone. Please type your question instead.',
       )
     }
-  }, [clearTimers, isSupported, maxDurationMs, releaseStream, stop])
+  }, [clearTimersAndAudio, isSupported, maxDurationMs, releaseStream, stop])
 
   const toggle = useCallback(() => {
     if (isRecording) {
@@ -319,10 +405,10 @@ export function useTapToSpeak({
     }
   }, [isRecording, start, stop])
 
-  // Clean up mic tracks & timers on unmount
   useEffect(() => {
     return () => {
-      clearTimers()
+      cancelledRef.current = true
+      clearTimersAndAudio()
       if (recorderRef.current && recorderRef.current.state !== 'inactive') {
         try {
           recorderRef.current.stop()
@@ -332,15 +418,15 @@ export function useTapToSpeak({
       }
       releaseStream()
     }
-  }, [clearTimers, releaseStream])
+  }, [clearTimersAndAudio, releaseStream])
 
   return {
     isSupported,
     isRecording,
-    elapsedSeconds,
-    maxSeconds: Math.round(maxDurationMs / 1000),
+    levels,
     start,
     stop,
+    cancel,
     toggle,
   }
 }

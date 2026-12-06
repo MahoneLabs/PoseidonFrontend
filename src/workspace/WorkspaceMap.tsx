@@ -22,9 +22,16 @@ import { useWorkspaceStore } from '../state/useWorkspaceStore'
 interface WorkspaceMapProps {
   events: FlaggedEventDto[]
   vessels: VesselDto[]
+  onGenerateBriefing?: () => void
+  briefingPending?: boolean
 }
 
 type BasemapStyle = 'osm' | 'ocean' | 'satellite'
+type ReplayPhase = 'active' | 'dark' | 'reappeared'
+
+const REPLAY_DURATION_MS = 10_000
+const PHASE_DARK_START = 0.22
+const PHASE_REAPPEAR_START = 0.86
 
 const KNOWN_EVENT_TYPES = new Set<EventType>([
   'ais_gap',
@@ -45,9 +52,9 @@ const BASEMAPS: Record<
   { url: string; attribution: string; maxZoom: number }
 > = {
   osm: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19,
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, TomTom, Intermap',
+    maxZoom: 18,
   },
   ocean: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',
@@ -154,6 +161,41 @@ function buildArrowDivIcon(angleDeg: number, color: string): L.DivIcon {
   })
 }
 
+function buildReplayShipIcon(
+  headingDeg: number,
+  phase: ReplayPhase,
+  accentColor: string,
+): L.DivIcon {
+  const size = 44
+  const c = size / 2
+  const ring =
+    phase === 'dark'
+      ? `<circle cx="${c}" cy="${c}" r="18" fill="rgba(245, 158, 11, 0.16)" stroke="${accentColor}" stroke-width="2" stroke-dasharray="4 3" />`
+      : phase === 'reappeared'
+        ? `<circle cx="${c}" cy="${c}" r="19" fill="rgba(29, 111, 214, 0.24)" stroke="#ffffff" stroke-width="2.2" />`
+        : `<circle cx="${c}" cy="${c}" r="17" fill="rgba(16, 185, 129, 0.2)" stroke="#10B981" stroke-width="2" />`
+
+  const hullFill = phase === 'dark' ? '#081D3F' : '#1D6FD6'
+  const hullStroke = phase === 'dark' ? accentColor : '#ffffff'
+  const hullOpacity = phase === 'dark' ? '0.72' : '1'
+
+  return L.divIcon({
+    className: 'poseidon-replay-ship',
+    html: `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;overflow:visible;filter:drop-shadow(0 3px 6px rgba(8,29,63,0.48));">${ring}<g transform="rotate(${headingDeg.toFixed(1)} ${c} ${c})"><g transform="translate(${c}, ${c}) scale(1.45)" opacity="${hullOpacity}"><path d="M-7,-3.5 L2,-3.5 L8,0 L2,3.5 L-7,3.5 C-7.9,3.5 -8.4,2.8 -8.4,1.9 L-8.4,-1.9 C-8.4,-2.8 -7.9,-3.5 -7,-3.5 Z" fill="${hullFill}" stroke="${hullStroke}" stroke-width="1.2" /><rect x="-4.5" y="-1.7" width="3.4" height="3.4" rx="0.6" fill="#ffffff" opacity="0.9" /></g></g></svg>`,
+    iconSize: [size, size],
+    iconAnchor: [c, c],
+  })
+}
+
+function buildReplayBeaconIcon(label: string, bg: string): L.DivIcon {
+  return L.divIcon({
+    className: 'poseidon-replay-beacon',
+    html: `<div style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transform:translate(-50%,-135%);background:${bg};color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.04em;padding:3px 8px;border-radius:9999px;border:1.5px solid #ffffff;box-shadow:0 3px 8px rgba(8,29,63,0.38);">${escapeHtml(label)}</div>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+  })
+}
+
 function escapeHtml(text: string): string {
   return text
     .replaceAll('&', '&amp;')
@@ -163,7 +205,12 @@ function escapeHtml(text: string): string {
     .replaceAll("'", '&#39;')
 }
 
-export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
+export function WorkspaceMap({
+  events,
+  vessels,
+  onGenerateBriefing,
+  briefingPending = false,
+}: WorkspaceMapProps) {
   const selectedEventId = useWorkspaceStore((s) => s.selectedEventId)
   const setSelectedEventId = useWorkspaceStore((s) => s.setSelectedEventId)
   const eventTypeFilter = useWorkspaceStore((s) => s.eventTypeFilter)
@@ -173,6 +220,12 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   const [showPorts, setShowPorts] = useState(true)
   const [onlySelectedVessel, setOnlySelectedVessel] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [mapReadyTick, setMapReadyTick] = useState(0)
+
+  // Vessel Replay state (10-second animated journey playback)
+  const [replayOpen, setReplayOpen] = useState(false)
+  const [replayPlaying, setReplayPlaying] = useState(false)
+  const [replayProgress, setReplayProgress] = useState(0)
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -180,6 +233,9 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   const zonesLayerRef = useRef<L.LayerGroup | null>(null)
   const placesLayerRef = useRef<L.LayerGroup | null>(null)
   const eventsLayerRef = useRef<L.LayerGroup | null>(null)
+  const replayLayerRef = useRef<L.LayerGroup | null>(null)
+  const replayProgressRef = useRef(0)
+  const replayRafRef = useRef<number | null>(null)
 
   // Live map layers from GET /api/map/zones & GET /api/map/places
   const { mapZonesData } = UseGetMapZonesQuery(true)
@@ -190,46 +246,6 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   useEffect(() => {
     setOnlySelectedVessel(false)
   }, [events])
-
-  // Escape key exits full-screen control room mode + force Leaflet & tiles to fill entire viewport
-  useEffect(() => {
-    const syncMapSize = () => {
-      const map = mapRef.current
-      if (!map) return
-      map.invalidateSize({ animate: false, pan: false })
-      tileLayerRef.current?.redraw()
-      map.setView(map.getCenter(), map.getZoom(), { animate: false })
-    }
-
-    if (!isFullscreen) {
-      const raf = window.requestAnimationFrame(syncMapSize)
-      const timer = window.setTimeout(syncMapSize, 180)
-      return () => {
-        window.cancelAnimationFrame(raf)
-        window.clearTimeout(timer)
-      }
-    }
-
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-
-    const raf = window.requestAnimationFrame(syncMapSize)
-    const timer1 = window.setTimeout(syncMapSize, 150)
-    const timer2 = window.setTimeout(syncMapSize, 380)
-
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-      window.cancelAnimationFrame(raf)
-      window.clearTimeout(timer1)
-      window.clearTimeout(timer2)
-    }
-  }, [isFullscreen])
 
   const vesselById = useMemo(() => {
     const map = new Map<string, VesselDto>()
@@ -260,11 +276,11 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   }, [visibleEvents, selectedVesselId])
 
   const displayedEvents = useMemo(() => {
-    if (onlySelectedVessel && selectedVesselId) {
-      return selectedVesselEvents
+    if (onlySelectedVessel && selectedEvent) {
+      return selectedVesselEvents.length > 0 ? selectedVesselEvents : [selectedEvent]
     }
     return visibleEvents
-  }, [onlySelectedVessel, selectedVesselId, selectedVesselEvents, visibleEvents])
+  }, [onlySelectedVessel, selectedEvent, selectedVesselEvents, visibleEvents])
 
   // Parse GeoJSON FeatureCollection from GET /api/map/places (or fallback to bundled places)
   const places = useMemo(() => {
@@ -317,6 +333,118 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     return null
   }, [selectedEvent])
 
+  // Compute replay route geometry (approach -> start -> end) for the selected vessel
+  const replayGeometry = useMemo(() => {
+    if (!selectedEvent) return null
+    const lon1 = selectedEvent.position?.[0]
+    const lat1 = selectedEvent.position?.[1]
+    if (typeof lon1 !== 'number' || typeof lat1 !== 'number') return null
+
+    const rawEndLon = selectedEvent.endPosition?.[0]
+    const rawEndLat = selectedEvent.endPosition?.[1]
+    const hasExplicitEnd = typeof rawEndLon === 'number' && typeof rawEndLat === 'number'
+
+    // If no explicit endPosition (e.g. loitering/inshore fishing), create a short drift vector
+    const endLat = hasExplicitEnd ? (rawEndLat as number) : lat1 - 0.08
+    const endLon = hasExplicitEnd ? (rawEndLon as number) : lon1 + 0.14
+
+    // Build a realistic approach vector leading into the point where signal went off
+    const dLat = endLat - lat1
+    const dLon = endLon - lon1
+    const approachLat = lat1 - dLat * 0.24
+    const approachLon = lon1 - dLon * 0.24
+
+    const totalHours =
+      typeof selectedEvent.durationHours === 'number' && selectedEvent.durationHours > 0
+        ? selectedEvent.durationHours
+        : 12
+    const gapNm = hasExplicitEnd ? haversineNm(lat1, lon1, endLat, endLon) : null
+    const headingDeg = screenBearingDeg(lat1, lon1, endLat, endLon)
+    const startMs = Date.parse(selectedEvent.start)
+    const endMs = selectedEvent.end ? Date.parse(selectedEvent.end) : startMs + totalHours * 3600_000
+
+    return {
+      approach: [approachLat, approachLon] as [number, number],
+      start: [lat1, lon1] as [number, number],
+      end: [endLat, endLon] as [number, number],
+      hasExplicitEnd,
+      totalHours,
+      gapNm,
+      headingDeg,
+      startMs: Number.isNaN(startMs) ? Date.now() : startMs,
+      endMs: Number.isNaN(endMs) ? Date.now() + totalHours * 3600_000 : endMs,
+      type: normalizeEventType(selectedEvent.type),
+    }
+  }, [selectedEvent])
+
+  const closeReplay = useCallback(() => {
+    if (replayRafRef.current !== null) {
+      window.cancelAnimationFrame(replayRafRef.current)
+      replayRafRef.current = null
+    }
+    setReplayPlaying(false)
+    setReplayOpen(false)
+    setReplayProgress(0)
+    replayProgressRef.current = 0
+    replayLayerRef.current?.clearLayers()
+  }, [])
+
+  const startReplay = useCallback(() => {
+    if (!replayGeometry) return
+    const map = mapRef.current
+    if (map) {
+      const bounds = L.latLngBounds([
+        replayGeometry.approach,
+        replayGeometry.start,
+        replayGeometry.end,
+      ])
+      map.fitBounds(bounds, { padding: [70, 70], maxZoom: 10, animate: true })
+    }
+    replayProgressRef.current = 0
+    setReplayProgress(0)
+    setReplayOpen(true)
+    setReplayPlaying(true)
+  }, [replayGeometry])
+
+  // Stop replay cleanly when switching to a different vessel or query
+  useEffect(() => {
+    closeReplay()
+  }, [selectedEvent?.id, events, closeReplay])
+
+  // Drive the 10-second 60fps replay clock
+  useEffect(() => {
+    if (!replayOpen || !replayPlaying) {
+      if (replayRafRef.current !== null) {
+        window.cancelAnimationFrame(replayRafRef.current)
+        replayRafRef.current = null
+      }
+      return
+    }
+
+    let lastTime = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min(now - lastTime, 100)
+      lastTime = now
+      const next = Math.min(1, replayProgressRef.current + dt / REPLAY_DURATION_MS)
+      replayProgressRef.current = next
+      setReplayProgress(next)
+      if (next >= 1) {
+        setReplayPlaying(false)
+        replayRafRef.current = null
+        return
+      }
+      replayRafRef.current = window.requestAnimationFrame(tick)
+    }
+
+    replayRafRef.current = window.requestAnimationFrame(tick)
+    return () => {
+      if (replayRafRef.current !== null) {
+        window.cancelAnimationFrame(replayRafRef.current)
+        replayRafRef.current = null
+      }
+    }
+  }, [replayOpen, replayPlaying])
+
   // Helper: fit map to currently displayed events
   const fitMapToEvents = useCallback(
     (animate = true) => {
@@ -345,6 +473,27 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     mapRef.current?.fitBounds(NIGERIA_EEZ_BOUNDS, { padding: [24, 24], animate: true })
   }, [])
 
+  // Keep a ref to fitMapToEvents so fullscreen toggle only re-fits on toggle itself
+  const fitMapToEventsRef = useRef(fitMapToEvents)
+  useEffect(() => {
+    fitMapToEventsRef.current = fitMapToEvents
+  }, [fitMapToEvents])
+
+  // Escape key & body scroll lock while in full-screen control room mode
+  useEffect(() => {
+    if (!isFullscreen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isFullscreen])
+
   // Fit tightly around the selected vessel's full trajectory (start -> end + any multi-events)
   const fitSelectedTrajectory = useCallback(() => {
     const map = mapRef.current
@@ -367,35 +516,36 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     map.fitBounds(L.latLngBounds(pts), { padding: [52, 52], maxZoom: 11, animate: true })
   }, [selectedEvent, selectedVesselEvents])
 
-  // 1. Mount Leaflet map once + ResizeObserver for smooth sidebar collapse/expand
+  // 1. Mount a fresh Leaflet map whenever container mounts or switches between inline & fullscreen
   useEffect(() => {
     const container = mapContainerRef.current
-    if (!container || mapRef.current) return
+    if (!container) return
 
     const map = L.map(container, {
       zoomControl: true,
       scrollWheelZoom: true,
+      dragging: true,
+      touchZoom: true,
+      doubleClickZoom: true,
+      boxZoom: true,
+      keyboard: true,
+      fadeAnimation: false,
+      minZoom: 3,
+      maxZoom: 18,
       attributionControl: true,
     })
-
-    map.fitBounds(NIGERIA_EEZ_BOUNDS, { padding: [20, 20], animate: false })
-
-    const tileCfg = BASEMAPS.osm
-    tileLayerRef.current = L.tileLayer(tileCfg.url, {
-      attribution: tileCfg.attribution,
-      maxZoom: tileCfg.maxZoom,
-      keepBuffer: 6,
-      updateWhenIdle: false,
-    }).addTo(map)
 
     zonesLayerRef.current = L.layerGroup().addTo(map)
     placesLayerRef.current = L.layerGroup().addTo(map)
     eventsLayerRef.current = L.layerGroup().addTo(map)
-
+    replayLayerRef.current = L.layerGroup().addTo(map)
     mapRef.current = map
 
+    fitMapToEventsRef.current(false)
+    setMapReadyTick((t) => t + 1)
+
     const resizeObserver = new ResizeObserver(() => {
-      map.invalidateSize({ pan: false })
+      map.invalidateSize({ animate: false, pan: false })
     })
     resizeObserver.observe(container)
 
@@ -407,10 +557,11 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
       zonesLayerRef.current = null
       placesLayerRef.current = null
       eventsLayerRef.current = null
+      replayLayerRef.current = null
     }
-  }, [])
+  }, [isFullscreen])
 
-  // 2. Switch basemap (OSM <-> Ocean <-> Esri Satellite)
+  // 2. Attach & switch basemap (Esri Street Map <-> Esri Ocean <-> Esri Satellite)
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -421,11 +572,10 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     tileLayerRef.current = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
       maxZoom: cfg.maxZoom,
-      keepBuffer: 6,
-      updateWhenIdle: false,
+      keepBuffer: 2,
     }).addTo(map)
     tileLayerRef.current.bringToBack()
-  }, [basemap])
+  }, [basemap, mapReadyTick])
 
   // 3. Render maritime zones (live GeoJSON from /api/map/zones or bundled fallback)
   useEffect(() => {
@@ -498,7 +648,7 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
         .bindTooltip('Nigerian EEZ (indicative, not a legal boundary)', { sticky: true })
         .addTo(layer)
     }
-  }, [mapZonesData, basemap])
+  }, [mapZonesData, basemap, mapReadyTick])
 
   // 4. Render Nigerian ports & oil terminals (/api/map/places)
   useEffect(() => {
@@ -530,7 +680,7 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
 
       marker.addTo(layer)
     }
-  }, [places, showPorts])
+  }, [places, showPorts, mapReadyTick])
 
   // 5. Render flagged vessel events + Spotlight selected ship trajectory & multi-event track
   useEffect(() => {
@@ -713,7 +863,131 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     selectedVesselEvents,
     vesselById,
     setSelectedEventId,
+    mapReadyTick,
   ])
+
+  // 5b. Render animated Vessel Replay overlay layer on top of static markers
+  useEffect(() => {
+    const layer = replayLayerRef.current
+    if (!layer) return
+    layer.clearLayers()
+    if (!replayOpen || !replayGeometry) return
+
+    const { approach, start, end, headingDeg, type } = replayGeometry
+    const accentColor = EVENT_STYLES[type].colour
+    const p = replayProgress
+
+    let phase: ReplayPhase = 'active'
+    let shipPos: [number, number] = approach
+
+    if (p < PHASE_DARK_START) {
+      phase = 'active'
+      const t = p / PHASE_DARK_START
+      shipPos = [
+        approach[0] + (start[0] - approach[0]) * t,
+        approach[1] + (start[1] - approach[1]) * t,
+      ]
+      L.polyline([approach, shipPos], {
+        color: '#ffffff',
+        weight: 6,
+        opacity: 0.85,
+      }).addTo(layer)
+      L.polyline([approach, shipPos], {
+        color: '#1D6FD6',
+        weight: 3.4,
+        opacity: 1,
+      }).addTo(layer)
+    } else if (p < PHASE_REAPPEAR_START) {
+      phase = 'dark'
+      const t = (p - PHASE_DARK_START) / (PHASE_REAPPEAR_START - PHASE_DARK_START)
+      shipPos = [
+        start[0] + (end[0] - start[0]) * t,
+        start[1] + (end[1] - start[1]) * t,
+      ]
+      L.polyline([approach, start], {
+        color: '#1D6FD6',
+        weight: 3,
+        opacity: 0.9,
+      }).addTo(layer)
+      L.polyline([start, shipPos], {
+        color: '#ffffff',
+        weight: 6.5,
+        opacity: 0.85,
+      }).addTo(layer)
+      L.polyline([start, shipPos], {
+        color: accentColor,
+        weight: 3.6,
+        dashArray: '8 6',
+        opacity: 1,
+      }).addTo(layer)
+
+      L.circleMarker(start, {
+        radius: 7,
+        color: '#ffffff',
+        weight: 2.2,
+        fillColor: accentColor,
+        fillOpacity: 1,
+      }).addTo(layer)
+      L.marker(start, {
+        icon: buildReplayBeaconIcon(
+          type === 'ais_gap' ? 'SIGNAL OFF' : EVENT_STYLES[type].label.toUpperCase(),
+          '#B45309',
+        ),
+        interactive: false,
+        zIndexOffset: 1400,
+      }).addTo(layer)
+    } else {
+      phase = 'reappeared'
+      shipPos = end
+      L.polyline([approach, start], {
+        color: '#1D6FD6',
+        weight: 3,
+        opacity: 0.85,
+      }).addTo(layer)
+      L.polyline([start, end], {
+        color: '#ffffff',
+        weight: 6.5,
+        opacity: 0.85,
+      }).addTo(layer)
+      L.polyline([start, end], {
+        color: accentColor,
+        weight: 3.6,
+        dashArray: '8 6',
+        opacity: 1,
+      }).addTo(layer)
+
+      L.circleMarker(start, {
+        radius: 6.5,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: accentColor,
+        fillOpacity: 1,
+      }).addTo(layer)
+      L.marker(start, {
+        icon: buildReplayBeaconIcon(
+          type === 'ais_gap' ? 'SIGNAL OFF' : 'START',
+          '#B45309',
+        ),
+        interactive: false,
+        zIndexOffset: 1350,
+      }).addTo(layer)
+
+      L.marker(end, {
+        icon: buildReplayBeaconIcon(
+          type === 'ais_gap' ? 'REAPPEARED' : 'FLAGGED END',
+          '#1D6FD6',
+        ),
+        interactive: false,
+        zIndexOffset: 1450,
+      }).addTo(layer)
+    }
+
+    L.marker(shipPos, {
+      icon: buildReplayShipIcon(headingDeg, phase, accentColor),
+      interactive: false,
+      zIndexOffset: 1600,
+    }).addTo(layer)
+  }, [replayOpen, replayProgress, replayGeometry, mapReadyTick])
 
   // 6. Auto-fit bounds whenever a new set of events arrives (unless focusing a specific clicked event)
   useEffect(() => {
@@ -930,14 +1204,164 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
           </div>
 
           {/* Interactive Leaflet Map Canvas (isolated stacking context so modals stay above) */}
-          <div
-            ref={mapContainerRef}
-            data-lenis-prevent
-            className={`isolate z-0 w-full overscroll-contain ${
-              isFullscreen ? 'min-h-[260px] flex-1' : 'h-[280px] sm:h-[360px] lg:h-[420px]'
-            }`}
-            aria-label="Interactive map of Nigerian waters showing maritime zones, ports, and flagged vessel events"
-          />
+          <div className={`relative w-full ${isFullscreen ? 'min-h-[260px] flex-1' : 'h-[280px] sm:h-[360px] lg:h-[420px]'}`}>
+            <div
+              ref={mapContainerRef}
+              data-lenis-prevent
+              className="isolate z-0 h-full w-full overscroll-contain"
+              aria-label="Interactive map of Nigerian waters showing maritime zones, ports, and flagged vessel events"
+            />
+
+            {/* Live Control-Room Vessel Replay HUD Overlay */}
+            {replayOpen && replayGeometry && selectedEvent && (() => {
+              const p = replayProgress
+              const isDarkPhase = p >= PHASE_DARK_START && p < PHASE_REAPPEAR_START
+              const isReappeared = p >= PHASE_REAPPEAR_START
+              const darkFraction =
+                p < PHASE_DARK_START
+                  ? 0
+                  : p >= PHASE_REAPPEAR_START
+                    ? 1
+                    : (p - PHASE_DARK_START) / (PHASE_REAPPEAR_START - PHASE_DARK_START)
+              const elapsedDarkHours = darkFraction * replayGeometry.totalHours
+              const liveUtcMs =
+                p < PHASE_DARK_START
+                  ? replayGeometry.startMs - (1 - p / PHASE_DARK_START) * 2 * 3600_000
+                  : replayGeometry.startMs + darkFraction * (replayGeometry.endMs - replayGeometry.startMs)
+              const liveUtcText = formatUtcTimestamp(new Date(liveUtcMs).toISOString())
+              const vesselLabel =
+                selectedVessel?.name ||
+                `Vessel ${selectedVessel?.mmsi || selectedEvent.vesselIds[0]?.slice(0, 8) || 'Unknown'}`
+
+              return (
+                <div className="absolute inset-x-2.5 bottom-2.5 z-20 rounded-[12px] border border-[var(--white)]/15 bg-[var(--navy-900)]/94 p-3 text-[var(--white)] shadow-[var(--shadow-float)] backdrop-blur-md sm:inset-x-3.5 sm:bottom-3.5 sm:p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] ${
+                          isDarkPhase
+                            ? 'bg-[var(--event-ais-gap)] text-[var(--navy-900)]'
+                            : isReappeared
+                              ? 'bg-[var(--blue-600)] text-[var(--white)]'
+                              : 'bg-[var(--success)] text-[var(--white)]'
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full bg-current ${
+                            isDarkPhase && replayPlaying ? 'animate-ping' : ''
+                          }`}
+                        />
+                        {isDarkPhase
+                          ? replayGeometry.type === 'ais_gap'
+                            ? 'No signal · Dark'
+                            : 'Flagged activity'
+                          : isReappeared
+                            ? replayGeometry.type === 'ais_gap'
+                              ? 'Reappeared'
+                              : 'Replay complete'
+                            : 'AIS active'}
+                      </span>
+                      <span className="truncate text-[12.5px] font-bold text-[var(--white)]">
+                        {vesselLabel}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[15px] font-extrabold text-[var(--event-ais-gap)] tabular-nums sm:text-[17px]">
+                        {elapsedDarkHours.toFixed(1)} h
+                      </span>
+                      <span className="hidden font-mono text-[11px] text-[var(--blue-300)] tabular-nums sm:inline">
+                        {replayGeometry.type === 'ais_gap' ? 'no signal' : 'duration'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={closeReplay}
+                        aria-label="Close vessel replay"
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--white)]/20 text-[var(--blue-100)] hover:bg-[var(--white)]/10 hover:text-[var(--white)]"
+                      >
+                        <Icon icon={ICONS.x} width={14} height={14} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Interactive timeline scrubber */}
+                  <div className="mt-2.5 flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (replayProgress >= 1) {
+                          replayProgressRef.current = 0
+                          setReplayProgress(0)
+                          setReplayPlaying(true)
+                        } else {
+                          setReplayPlaying((v) => !v)
+                        }
+                      }}
+                      aria-label={replayPlaying ? 'Pause replay' : 'Play replay'}
+                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] hover:bg-[var(--blue-500)]"
+                    >
+                      <Icon
+                        icon={replayPlaying ? ICONS.square : ICONS.play}
+                        width={replayPlaying ? 10 : 12}
+                        height={replayPlaying ? 10 : 12}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <input
+                      type="range"
+                      min={0}
+                      max={1000}
+                      value={Math.round(replayProgress * 1000)}
+                      onChange={(e) => {
+                        const val = Number(e.target.value) / 1000
+                        replayProgressRef.current = val
+                        setReplayProgress(val)
+                        setReplayPlaying(false)
+                      }}
+                      aria-label="Vessel replay timeline"
+                      className="h-1.5 min-w-0 flex-1 cursor-pointer accent-[var(--event-ais-gap)]"
+                    />
+
+                    <span className="hidden font-mono text-[10.5px] text-[var(--blue-100)]/85 tabular-nums md:inline">
+                      {liveUtcText}
+                    </span>
+                  </div>
+
+                  {/* Pitch CTA row when vessel reappears */}
+                  {isReappeared && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--white)]/12 pt-2.5 text-[11.5px]">
+                      <span className="text-[var(--blue-100)]">
+                        {replayGeometry.type === 'ais_gap' && replayGeometry.gapNm !== null
+                          ? `Dark for ${replayGeometry.totalHours.toFixed(1)} h · Reappeared ${replayGeometry.gapNm.toFixed(1)} NM away`
+                          : `Flagged for ${replayGeometry.totalHours.toFixed(1)} h · Ready for analyst review`}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={startReplay}
+                          className="cursor-pointer rounded-full border border-[var(--white)]/25 px-3 py-1 text-[11px] font-semibold text-[var(--white)] hover:bg-[var(--white)]/10"
+                        >
+                          Replay
+                        </button>
+                        {onGenerateBriefing && (
+                          <button
+                            type="button"
+                            onClick={onGenerateBriefing}
+                            disabled={briefingPending}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--blue-600)] px-3 py-1 text-[11px] font-semibold text-[var(--white)] hover:bg-[var(--blue-500)] disabled:opacity-60"
+                          >
+                            <Icon icon={ICONS.fileText} width={12} height={12} aria-hidden="true" />
+                            {briefingPending ? 'Generating…' : 'Generate briefing'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
+          </div>
 
           {/* Readable Map Legend + Indicative EEZ Note */}
           <div className="border-t border-[var(--blue-200)] bg-[var(--white)] px-3 py-2 text-[11px] text-[var(--ink-600)]">
@@ -1009,6 +1433,25 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
 
               {/* Vessel Trajectory Actions */}
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                {replayGeometry && (
+                  <button
+                    type="button"
+                    onClick={replayOpen ? closeReplay : startReplay}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                      replayOpen
+                        ? 'border-[var(--navy-900)] bg-[var(--navy-900)] text-[var(--white)]'
+                        : 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)] hover:bg-[var(--navy-700)]'
+                    }`}
+                  >
+                    <Icon
+                      icon={replayOpen ? ICONS.square : ICONS.play}
+                      width={replayOpen ? 10 : 12}
+                      height={replayOpen ? 10 : 12}
+                      aria-hidden="true"
+                    />
+                    {replayOpen ? 'Stop replay' : 'Replay journey'}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={fitSelectedTrajectory}
@@ -1025,7 +1468,7 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
                   <Icon icon={ICONS.volume2} width={13} height={13} aria-hidden="true" />
                   Explain ship
                 </button>
-                {selectedVesselEvents.length > 1 && (
+                {visibleEvents.length > 1 && (
                   <button
                     type="button"
                     onClick={() => setOnlySelectedVessel((v) => !v)}
@@ -1036,8 +1479,10 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
                     }`}
                   >
                     {onlySelectedVessel
-                      ? `Showing this vessel (${selectedVesselEvents.length})`
-                      : `Only this vessel (${selectedVesselEvents.length})`}
+                      ? `Show all (${visibleEvents.length})`
+                      : selectedVesselEvents.length > 1
+                        ? `Only this vessel (${selectedVesselEvents.length})`
+                        : 'Only this vessel'}
                   </button>
                 )}
               </div>

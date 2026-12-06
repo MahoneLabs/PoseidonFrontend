@@ -11,6 +11,7 @@ import { EVENT_STYLES, PRIMARY_DETECTION_TYPES, type EventType } from '../lib/ev
 import { EventMarkerIcon } from '../components/EventMarkerIcon'
 import { ForReviewChip } from '../components/ForReviewChip'
 import { formatDurationHours, formatNm, formatUtcTimestamp } from '../lib/format'
+import { getCountryFlagInfo } from '../lib/countryFlags'
 import type { FlaggedEventDto, VesselDto } from '../services/types'
 import { UseGetAnswerEventsQuery } from '../services/queries/ai'
 import { useWorkspaceStore } from '../state/useWorkspaceStore'
@@ -150,6 +151,20 @@ export function WorkspaceEventsTable({
       {
         accessorKey: 'flag',
         header: 'Flag',
+        cell: (info) => {
+          const { emoji, code, name } = getCountryFlagInfo(info.getValue<string>())
+          return (
+            <span
+              title={name}
+              className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[var(--navy-900)]"
+            >
+              <span aria-hidden="true" className="text-[15px] leading-none">
+                {emoji}
+              </span>
+              <span>{code}</span>
+            </span>
+          )
+        },
       },
       {
         accessorKey: 'startUtc',

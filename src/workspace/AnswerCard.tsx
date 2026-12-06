@@ -4,7 +4,7 @@ import { Icon } from '@iconify/react'
 import { LogoMark } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
 import { cleanApiLabel, filterDisplayLimitations } from '../lib/format'
-import { speak, stopSpeaking, useIsSpeaking } from '../hooks/useTapToSpeak'
+import { speak } from '../hooks/useTapToSpeak'
 import {
   buildFullExplanationSpeech,
   buildMapSpeech,
@@ -34,23 +34,14 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
   const setActiveTab = useWorkspaceStore((s) => s.setActiveTab)
   const selectedEventId = useWorkspaceStore((s) => s.selectedEventId)
   const openBriefing = useWorkspaceStore((s) => s.openBriefing)
-  const isSpeaking = useIsSpeaking()
 
   const { createBriefingMutationAsync, createBriefingIsPending } = UseCreateBriefingMutation()
 
   const handleExplainAll = () => {
-    if (isSpeaking) {
-      stopSpeaking()
-      return
-    }
     speak(buildFullExplanationSpeech(answer, selectedEventId))
   }
 
   const handleExplainCurrentTab = () => {
-    if (isSpeaking) {
-      stopSpeaking()
-      return
-    }
     if (activeTab === 'map') {
       speak(buildMapSpeech(answer, selectedEventId))
     } else if (activeTab === 'table') {
@@ -155,25 +146,12 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
                     <button
                       type="button"
                       onClick={handleExplainAll}
-                      title={
-                        isSpeaking
-                          ? 'Stop voice explanation'
-                          : 'Explain summary, map, results, and sources aloud'
-                      }
-                      aria-label={isSpeaking ? 'Stop speaking' : 'Explain everything aloud'}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                        isSpeaking
-                          ? 'border-[var(--danger)] bg-[var(--danger)] text-[var(--white)]'
-                          : 'border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
-                      }`}
+                      title="Explain summary, map, results, and sources aloud"
+                      aria-label="Explain everything aloud"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-100)]"
                     >
-                      <Icon
-                        icon={isSpeaking ? ICONS.square : ICONS.volume2}
-                        width={isSpeaking ? 11 : 14}
-                        height={isSpeaking ? 11 : 14}
-                        aria-hidden="true"
-                      />
-                      {isSpeaking ? 'Stop' : 'Explain all'}
+                      <Icon icon={ICONS.volume2} width={14} height={14} aria-hidden="true" />
+                      Explain all
                     </button>
                   )}
 
@@ -253,24 +231,22 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
                       onClick={handleExplainCurrentTab}
                       className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] px-3 py-1 text-[11.5px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-50)]"
                     >
-                      <Icon
-                        icon={isSpeaking ? ICONS.square : ICONS.volume2}
-                        width={isSpeaking ? 10 : 13}
-                        height={isSpeaking ? 10 : 13}
-                        aria-hidden="true"
-                      />
-                      {isSpeaking
-                        ? 'Stop'
-                        : activeTab === 'map'
-                          ? 'Explain map'
-                          : activeTab === 'table'
-                            ? 'Explain results'
-                            : 'Explain sources'}
+                      <Icon icon={ICONS.volume2} width={13} height={13} aria-hidden="true" />
+                      {activeTab === 'map'
+                        ? 'Explain map'
+                        : activeTab === 'table'
+                          ? 'Explain results'
+                          : 'Explain sources'}
                     </button>
                   </div>
 
                   <Tabs.Content value="map">
-                    <WorkspaceMap events={events} vessels={vessels} />
+                    <WorkspaceMap
+                      events={events}
+                      vessels={vessels}
+                      onGenerateBriefing={handleGenerateBriefing}
+                      briefingPending={createBriefingIsPending}
+                    />
                   </Tabs.Content>
 
                   <Tabs.Content value="table">
