@@ -95,4 +95,10 @@ export const ICONS = {
   volumeX: makeIcon(
     '<polygon fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><line x1="16" x2="22" y1="9" y2="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>'
   ),
+  maximize2: makeIcon(
+    '<polyline fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="15 3 21 3 21 9"/><polyline fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><line x1="3" x2="10" y1="21" y2="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>'
+  ),
+  minimize2: makeIcon(
+    '<polyline fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="4 14 10 14 10 20"/><polyline fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><line x1="3" x2="10" y1="21" y2="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>'
+  ),
 } as const

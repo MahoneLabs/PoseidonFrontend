@@ -9,7 +9,7 @@ const PRODUCT_LINKS = [
   { href: '#how-it-works', label: 'How it works' },
   { href: '#detection', label: 'Detection rules' },
   { href: '#trust', label: 'Trust & citations' },
-  { href: '#nigeria', label: 'Offline mode' },
+  { href: '#nigeria', label: 'Nigerian coverage' },
 ]
 
 const FOR_LINKS = [

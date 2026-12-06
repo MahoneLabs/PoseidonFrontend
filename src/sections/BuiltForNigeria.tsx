@@ -46,9 +46,9 @@ const PILLARS = [
     body: 'Follows the Nigeria Data Protection Act 2023 and never displays crew or personal owner details.',
   },
   {
-    icon: ICONS.wifiOff,
-    title: 'Works without internet',
-    body: 'Maps and prepared briefings run smoothly even when venue or offshore internet drops.',
+    icon: ICONS.mic,
+    title: 'Voice & control-room ready',
+    body: 'Ask or command by voice, enlarge the map full screen, and hear answers explained aloud.',
   },
 ]
 
@@ -135,7 +135,7 @@ export function BuiltForNigeria() {
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--blue-100)] px-3 py-1 text-[12px] font-semibold text-[var(--navy-700)]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
-                    Offline-ready
+                    Monitored hub
                   </span>
                 </div>
 

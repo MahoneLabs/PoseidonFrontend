@@ -64,7 +64,12 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
   const vessels = answer.vessels ?? []
   const limitations = filterDisplayLimitations(answer.limitations)
   const isError = answer.status === 'error'
-  const toolLabel = cleanApiLabel(answer.tool?.label || answer.tool?.name)
+  const rawToolName = (answer.tool?.name || '').toLowerCase()
+  const rawToolLabel = cleanApiLabel(answer.tool?.label || answer.tool?.name)
+  const isCannotAnswer =
+    rawToolName === 'cannot_answer' || rawToolLabel.toLowerCase() === 'cannot answer'
+  const toolLabel = isCannotAnswer ? '' : rawToolLabel
+  const resultCount = answer.rowCount ?? events.length
 
   const handleGenerateBriefing = async () => {
     try {
@@ -127,7 +132,7 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
             </div>
           ) : (
             <>
-              {/* Header Bar: Tool chip, count/time, Generate briefing button */}
+              {/* Header Bar: Tool chip, result count, voice & briefing buttons */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
                   <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--blue-200)] bg-[var(--white)] sm:hidden">
@@ -138,10 +143,11 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
                       {toolLabel}
                     </span>
                   )}
-                  <span className="font-mono text-[11px] text-[var(--ink-500)] tabular-nums sm:text-[12px]">
-                    {answer.rowCount ?? events.length} results &middot;{' '}
-                    {((answer.runMs ?? 0) / 1000).toFixed(1)}s
-                  </span>
+                  {!isCannotAnswer && resultCount > 0 && (
+                    <span className="font-mono text-[11px] text-[var(--ink-500)] tabular-nums sm:text-[12px]">
+                      {resultCount} {resultCount === 1 ? 'result' : 'results'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">

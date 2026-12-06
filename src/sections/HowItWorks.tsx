@@ -11,15 +11,15 @@ const ParticleWaveCanvas = lazy(() => import('../scenes/ParticleWaveCanvas'))
 const TABS = [
   {
     step: 0,
-    label: '01 · Ask',
-    calloutTitle: 'Ask in plain English',
-    summary: 'Type a simple question about vessel activity and get a clear, verified answer.',
+    label: '01 · Ask / Speak',
+    calloutTitle: 'Ask / Speak in plain English',
+    summary: 'Type or speak a question about vessel activity, use voice commands, and hear clear answers read aloud.',
   },
   {
     step: 2,
     label: '02 · Map & List',
     calloutTitle: 'All Nigerian waters on one screen',
-    summary: 'See flagged vessels on a map that works without internet, linked directly to the results list.',
+    summary: 'See flagged vessels on an interactive full-screen map, linked directly to the results list.',
   },
   {
     step: 3,
@@ -160,9 +160,7 @@ export function HowItWorks() {
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--event-ais-gap)]/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--success)]/80" />
               </div>
-              <span className="max-w-[210px] truncate rounded-md border border-[var(--blue-200)] bg-[var(--white)] px-3 py-0.5 font-mono text-[11px] text-[var(--ink-500)] sm:max-w-none sm:text-[12px]">
-                poseidon.maritime.ng/workspace
-              </span>
+            
               <span className="hidden w-10 sm:inline-block" aria-hidden="true" />
             </div>
 

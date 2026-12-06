@@ -3,7 +3,32 @@ import { aiService } from '../index'
 
 export const AI_QUERY_KEYS = {
   GET_ANSWER_EVENTS: 'getAnswerEvents',
+  GET_LIVE_FEED: 'getLiveFeed',
 } as const
+
+export const UseGetLiveFeedQuery = (enabled: boolean = true) => {
+  const {
+    data: liveFeedData,
+    isLoading: liveFeedIsLoading,
+    isError: liveFeedIsError,
+  } = useQuery({
+    queryKey: [AI_QUERY_KEYS.GET_LIVE_FEED],
+    queryFn: async ({ signal }) =>
+      await aiService.askService(
+        { question: 'Which vessels switched off AIS inside our EEZ in the last 90 days?' },
+        signal,
+      ),
+    enabled,
+    staleTime: 1000 * 60 * 10,
+    retry: 1,
+  })
+
+  return {
+    liveFeedData,
+    liveFeedIsLoading,
+    liveFeedIsError,
+  }
+}
 
 export const UseGetAnswerEventsQuery = (
   answerId: string | null | undefined,

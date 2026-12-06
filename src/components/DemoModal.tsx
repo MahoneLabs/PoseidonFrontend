@@ -148,7 +148,7 @@ export function DemoModal() {
                 </div>
 
                 <p className="font-mono text-[11px] text-[var(--blue-300)]/85">
-                  Works offline &middot; All times UTC
+                  Nigerian waters &middot; All times UTC
                 </p>
               </div>
             </div>

@@ -487,29 +487,31 @@ export function WorkspacePage() {
                 Stop
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                if (readAloud) stopSpeaking()
-                toggleReadAloud()
-              }}
-              title={readAloud ? 'Read answers aloud: On' : 'Read answers aloud: Off'}
-              aria-label={readAloud ? 'Disable read answers aloud' : 'Enable read answers aloud'}
-              aria-pressed={readAloud}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-semibold transition-colors sm:px-3 ${
-                readAloud
-                  ? 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)]'
-                  : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] hover:bg-[var(--blue-50)]'
-              }`}
-            >
-              <Icon
-                icon={readAloud ? ICONS.volume2 : ICONS.volumeX}
-                width={14}
-                height={14}
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline">Read aloud</span>
-            </button>
+            {lastAnswer && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (readAloud) stopSpeaking()
+                  toggleReadAloud()
+                }}
+                title={readAloud ? 'Read answers aloud: On' : 'Read answers aloud: Off'}
+                aria-label={readAloud ? 'Disable read answers aloud' : 'Enable read answers aloud'}
+                aria-pressed={readAloud}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-semibold transition-colors sm:px-3 ${
+                  readAloud
+                    ? 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)]'
+                    : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] hover:bg-[var(--blue-50)]'
+                }`}
+              >
+                <Icon
+                  icon={readAloud ? ICONS.volume2 : ICONS.volumeX}
+                  width={14}
+                  height={14}
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline">Read aloud</span>
+              </button>
+            )}
 
             <button
               type="button"

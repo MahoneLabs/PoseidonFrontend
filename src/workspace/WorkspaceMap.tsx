@@ -172,6 +172,7 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   const [basemap, setBasemap] = useState<BasemapStyle>('osm')
   const [showPorts, setShowPorts] = useState(true)
   const [onlySelectedVessel, setOnlySelectedVessel] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -189,6 +190,46 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   useEffect(() => {
     setOnlySelectedVessel(false)
   }, [events])
+
+  // Escape key exits full-screen control room mode + force Leaflet & tiles to fill entire viewport
+  useEffect(() => {
+    const syncMapSize = () => {
+      const map = mapRef.current
+      if (!map) return
+      map.invalidateSize({ animate: false, pan: false })
+      tileLayerRef.current?.redraw()
+      map.setView(map.getCenter(), map.getZoom(), { animate: false })
+    }
+
+    if (!isFullscreen) {
+      const raf = window.requestAnimationFrame(syncMapSize)
+      const timer = window.setTimeout(syncMapSize, 180)
+      return () => {
+        window.cancelAnimationFrame(raf)
+        window.clearTimeout(timer)
+      }
+    }
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+
+    const raf = window.requestAnimationFrame(syncMapSize)
+    const timer1 = window.setTimeout(syncMapSize, 150)
+    const timer2 = window.setTimeout(syncMapSize, 380)
+
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+      window.cancelAnimationFrame(raf)
+      window.clearTimeout(timer1)
+      window.clearTimeout(timer2)
+    }
+  }, [isFullscreen])
 
   const vesselById = useMemo(() => {
     const map = new Map<string, VesselDto>()
@@ -343,6 +384,8 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     tileLayerRef.current = L.tileLayer(tileCfg.url, {
       attribution: tileCfg.attribution,
       maxZoom: tileCfg.maxZoom,
+      keepBuffer: 6,
+      updateWhenIdle: false,
     }).addTo(map)
 
     zonesLayerRef.current = L.layerGroup().addTo(map)
@@ -378,6 +421,8 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     tileLayerRef.current = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
       maxZoom: cfg.maxZoom,
+      keepBuffer: 6,
+      updateWhenIdle: false,
     }).addTo(map)
     tileLayerRef.current.bringToBack()
   }, [basemap])
@@ -765,11 +810,21 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   }, [mapCommand, mapZonesData, places, visibleEvents])
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <div className="lg:col-span-8">
-        <div className="relative overflow-hidden rounded-[12px] border border-[var(--blue-200)] bg-[var(--map-ocean)]">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-50 flex flex-col gap-3 bg-[var(--blue-50)] p-2.5 sm:p-4 lg:flex-row'
+          : 'grid grid-cols-1 gap-4 lg:grid-cols-12'
+      }
+    >
+      <div className={isFullscreen ? 'flex min-h-0 flex-1 flex-col' : 'lg:col-span-8'}>
+        <div
+          className={`relative flex flex-col overflow-hidden rounded-[12px] border border-[var(--blue-200)] bg-[var(--map-ocean)] ${
+            isFullscreen ? 'h-full flex-1 shadow-[var(--shadow-float)]' : ''
+          }`}
+        >
           {/* Map Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-2 text-[12px] sm:px-3">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-2 text-[12px] sm:px-3">
             <span className="font-bold text-[var(--navy-900)]">
               Nigerian Waters Map ({displayedEvents.length} flagged)
             </span>
@@ -850,13 +905,37 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
               >
                 {refreshMapLayersIsPending ? 'Refreshing…' : 'Refresh layers'}
               </button>
+
+              {/* Control-room Full Screen / Enlarge Toggle */}
+              <button
+                type="button"
+                onClick={() => setIsFullscreen((v) => !v)}
+                title={isFullscreen ? 'Exit full screen (Esc)' : 'Enlarge map full screen'}
+                aria-label={isFullscreen ? 'Exit full screen map' : 'Enlarge map full screen'}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                  isFullscreen
+                    ? 'border-[var(--navy-900)] bg-[var(--navy-900)] text-[var(--white)] hover:bg-[var(--navy-700)]'
+                    : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
+                }`}
+              >
+                <Icon
+                  icon={isFullscreen ? ICONS.minimize2 : ICONS.maximize2}
+                  width={13}
+                  height={13}
+                  aria-hidden="true"
+                />
+                {isFullscreen && <span>Exit</span>}
+              </button>
             </div>
           </div>
 
           {/* Interactive Leaflet Map Canvas (isolated stacking context so modals stay above) */}
           <div
             ref={mapContainerRef}
-            className="isolate z-0 h-[260px] w-full sm:h-[340px] lg:h-[390px]"
+            data-lenis-prevent
+            className={`isolate z-0 w-full overscroll-contain ${
+              isFullscreen ? 'min-h-[260px] flex-1' : 'h-[280px] sm:h-[360px] lg:h-[420px]'
+            }`}
             aria-label="Interactive map of Nigerian waters showing maritime zones, ports, and flagged vessel events"
           />
 
@@ -900,7 +979,13 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
       </div>
 
       {/* Right Vessel Identity & Trajectory Detail Card */}
-      <div className="rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] p-3 sm:p-4 lg:col-span-4">
+      <div
+        className={`rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] p-3 sm:p-4 ${
+          isFullscreen
+            ? 'max-h-[36dvh] shrink-0 overflow-y-auto shadow-[var(--shadow-card)] lg:max-h-none lg:w-[340px]'
+            : 'lg:col-span-4'
+        }`}
+      >
         {selectedEvent ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">

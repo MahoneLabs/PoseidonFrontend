@@ -19,13 +19,13 @@ const FAQ_ITEMS = [
     id: 'q3',
     question: 'Do analysts need to write code or use specialist mapping software?',
     answer:
-      'No. Team members type a plain-English question, like asking which trawlers fished within 5 nautical miles of the coast in October, and receive a linked map, vessel list, sources, and a ready-to-share briefing.',
+      'No. Team members type or speak a plain-English question, like asking which trawlers fished within 5 nautical miles of the coast in October, and receive a linked map, vessel list, sources, and a ready-to-share briefing.',
   },
   {
     id: 'q4',
-    question: 'Can Poseidon run without an internet connection?',
+    question: 'Can analysts use voice commands and hear answers read aloud?',
     answer:
-      'Yes. Maps, fonts, and prepared briefings run completely offline so demonstrations and operational reviews stay reliable even when internet connectivity drops.',
+      'Yes. Tap the microphone to ask a question or issue commands like "Zoom to Bonny", "Show results", or "Make a briefing", and use Read Aloud or Explain All to hear vessel tracks, rules, and briefings spoken clearly.',
   },
   {
     id: 'q5',
