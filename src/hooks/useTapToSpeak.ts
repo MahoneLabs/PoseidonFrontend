@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { showPoseidonToast } from '../utils/toast'
 
 const MAX_RECORDING_MS = 15_000
@@ -19,10 +19,73 @@ function pickRecorderMimeType(): string | undefined {
   return PREFERRED_MIME_TYPES.find((mime) => MediaRecorder.isTypeSupported(mime))
 }
 
+// ── Reactive speaking state store ─────────────────────────────────────────────
+let speakingState = false
+const speakingListeners = new Set<() => void>()
+
+function setSpeakingState(next: boolean) {
+  if (speakingState === next) return
+  speakingState = next
+  for (const fn of speakingListeners) fn()
+}
+
+function subscribeSpeaking(listener: () => void) {
+  speakingListeners.add(listener)
+  return () => {
+    speakingListeners.delete(listener)
+  }
+}
+
+export function useIsSpeaking(): boolean {
+  return useSyncExternalStore(
+    subscribeSpeaking,
+    () => speakingState,
+    () => false,
+  )
+}
+
+/**
+ * Splits long narration into natural sentence chunks (~220 chars max) so Chrome/Edge
+ * SpeechSynthesis never silently truncates multi-paragraph explanations.
+ */
+function chunkSpeechText(text: string): string[] {
+  const cleaned = text.replace(/\s+/g, ' ').trim()
+  if (!cleaned) return []
+
+  const sentences = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [cleaned]
+  const chunks: string[] = []
+  let current = ''
+
+  for (const raw of sentences) {
+    const sentence = raw.trim()
+    if (!sentence) continue
+    if (current && current.length + sentence.length + 1 > 220) {
+      chunks.push(current)
+      current = sentence
+    } else {
+      current = current ? `${current} ${sentence}` : sentence
+    }
+  }
+  if (current) chunks.push(current)
+  return chunks
+}
+
+function selectPreferredVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | undefined {
+  const voices = synth.getVoices()
+  return (
+    voices.find((v) => v.lang.toLowerCase() === 'en-ng') ??
+    voices.find((v) => v.lang.toLowerCase().startsWith('en-ng')) ??
+    voices.find((v) => v.lang.toLowerCase() === 'en-gb') ??
+    voices.find((v) => v.lang.toLowerCase() === 'en-us') ??
+    voices.find((v) => v.lang.toLowerCase().startsWith('en'))
+  )
+}
+
 /**
  * Stops any ongoing Web Speech API readout.
  */
 export function stopSpeaking(): void {
+  setSpeakingState(false)
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
   try {
     window.speechSynthesis.cancel()
@@ -32,8 +95,9 @@ export function stopSpeaking(): void {
 }
 
 /**
- * Reads Poseidon's `answer.speech` text aloud using the browser's SpeechSynthesis API.
+ * Reads Poseidon text aloud using the browser's SpeechSynthesis API.
  * Prefers Nigerian English (en-NG, e.g. Microsoft Edge's Abeo/Ezinne), then en-GB / en-US / en.
+ * Automatically chunks long explanations so the entire screen narration plays smoothly.
  */
 export function speak(text?: string | null): void {
   if (!text || !text.trim()) return
@@ -43,28 +107,35 @@ export function speak(text?: string | null): void {
     const synth = window.speechSynthesis
     synth.cancel()
 
-    const utterance = new SpeechSynthesisUtterance(text.trim())
-    const voices = synth.getVoices()
-
-    const preferredVoice =
-      voices.find((v) => v.lang.toLowerCase() === 'en-ng') ??
-      voices.find((v) => v.lang.toLowerCase().startsWith('en-ng')) ??
-      voices.find((v) => v.lang.toLowerCase() === 'en-gb') ??
-      voices.find((v) => v.lang.toLowerCase() === 'en-us') ??
-      voices.find((v) => v.lang.toLowerCase().startsWith('en'))
-
-    if (preferredVoice) {
-      utterance.voice = preferredVoice
-      utterance.lang = preferredVoice.lang
-    } else {
-      utterance.lang = 'en-NG'
+    const chunks = chunkSpeechText(text)
+    if (chunks.length === 0) {
+      setSpeakingState(false)
+      return
     }
 
-    utterance.rate = 1.0
-    utterance.pitch = 1.0
-    synth.speak(utterance)
+    const preferredVoice = selectPreferredVoice(synth)
+    setSpeakingState(true)
+
+    chunks.forEach((chunk, index) => {
+      const utterance = new SpeechSynthesisUtterance(chunk)
+      if (preferredVoice) {
+        utterance.voice = preferredVoice
+        utterance.lang = preferredVoice.lang
+      } else {
+        utterance.lang = 'en-NG'
+      }
+      utterance.rate = 1.0
+      utterance.pitch = 1.0
+
+      if (index === chunks.length - 1) {
+        utterance.onend = () => setSpeakingState(false)
+      }
+      utterance.onerror = () => setSpeakingState(false)
+
+      synth.speak(utterance)
+    })
   } catch {
-    // Graceful no-op if speechSynthesis is blocked
+    setSpeakingState(false)
   }
 }
 

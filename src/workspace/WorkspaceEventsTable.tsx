@@ -34,6 +34,8 @@ interface TableRowItem {
   ruleLabel: string
 }
 
+const RESULT_FILTER_TYPES: EventType[] = [...PRIMARY_DETECTION_TYPES, 'port_visit']
+
 const KNOWN_TYPES = new Set<EventType>([
   'ais_gap',
   'loitering',
@@ -223,7 +225,7 @@ export function WorkspaceEventsTable({
           >
             All ({allEvents.length})
           </button>
-          {PRIMARY_DETECTION_TYPES.map((type) => (
+          {RESULT_FILTER_TYPES.map((type) => (
             <button
               key={type}
               type="button"

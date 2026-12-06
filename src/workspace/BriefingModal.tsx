@@ -4,6 +4,8 @@ import { Icon } from '@iconify/react'
 import { LogoLockup } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
 import { formatUtcTimestamp } from '../lib/format'
+import { speak, stopSpeaking, useIsSpeaking } from '../hooks/useTapToSpeak'
+import { buildBriefingSpeech } from '../lib/voiceNarrator'
 import { useWorkspaceStore } from '../state/useWorkspaceStore'
 
 function CitationList({
@@ -62,6 +64,7 @@ export function BriefingModal() {
   const setOpen = useWorkspaceStore((s) => s.setBriefingModalOpen)
   const setSelectedEventId = useWorkspaceStore((s) => s.setSelectedEventId)
   const setActiveTab = useWorkspaceStore((s) => s.setActiveTab)
+  const isSpeaking = useIsSpeaking()
 
   const handleCitationClick = (rowId: string) => {
     setSelectedEventId(rowId)
@@ -87,6 +90,32 @@ export function BriefingModal() {
                 <div className="flex items-start justify-between gap-3">
                   <LogoLockup variant="dark" size={24} />
                   <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isSpeaking) {
+                          stopSpeaking()
+                        } else {
+                          speak(buildBriefingSpeech(briefing))
+                        }
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors sm:px-3.5 sm:py-2 sm:text-[13px] ${
+                        isSpeaking
+                          ? 'border-[var(--danger)] bg-[var(--danger)] text-[var(--white)]'
+                          : 'border-[var(--white)]/25 bg-[var(--white)]/10 text-[var(--white)] hover:bg-[var(--white)]/20'
+                      }`}
+                    >
+                      <Icon
+                        icon={isSpeaking ? ICONS.square : ICONS.volume2}
+                        width={isSpeaking ? 11 : 14}
+                        height={isSpeaking ? 11 : 14}
+                        aria-hidden="true"
+                      />
+                      <span className="hidden sm:inline">
+                        {isSpeaking ? 'Stop reading' : 'Read aloud'}
+                      </span>
+                      <span className="sm:hidden">{isSpeaking ? 'Stop' : 'Read'}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => window.print()}

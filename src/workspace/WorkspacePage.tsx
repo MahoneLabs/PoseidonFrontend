@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Icon } from '@iconify/react'
 import { LogoLockup, LogoMark } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
-import { speak, stopSpeaking, useTapToSpeak } from '../hooks/useTapToSpeak'
+import { speak, stopSpeaking, useIsSpeaking, useTapToSpeak } from '../hooks/useTapToSpeak'
+import { buildFullExplanationSpeech } from '../lib/voiceNarrator'
 import {
   UseAskMutation,
   UseCreateBriefingMutation,
@@ -54,6 +55,8 @@ export function WorkspacePage() {
   const setVoiceHelpOpen = useWorkspaceStore((s) => s.setVoiceHelpOpen)
   const dispatchMapCommand = useWorkspaceStore((s) => s.dispatchMapCommand)
   const triggerLoadMore = useWorkspaceStore((s) => s.triggerLoadMore)
+  const selectedEventId = useWorkspaceStore((s) => s.selectedEventId)
+  const isSpeaking = useIsSpeaking()
 
   const [input, setInput] = useState('')
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -124,10 +127,10 @@ export function WorkspacePage() {
               triggerLoadMore()
               return
             case 'read_summary':
-              if (lastAnswer?.speech || lastAnswer?.summary) {
-                speak(lastAnswer.speech || lastAnswer.summary)
+              if (lastAnswer) {
+                speak(buildFullExplanationSpeech(lastAnswer, selectedEventId))
               } else {
-                showPoseidonToast('info', 'No answer summary to read aloud yet.')
+                showPoseidonToast('info', 'No answer to read aloud yet.')
               }
               return
             case 'stop':
@@ -163,6 +166,7 @@ export function WorkspacePage() {
       dispatchMapCommand,
       lastAnswer,
       openBriefing,
+      selectedEventId,
       setActiveTab,
       setVoiceHelpOpen,
       startNewChat,
@@ -460,6 +464,17 @@ export function WorkspacePage() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {isSpeaking && (
+              <button
+                type="button"
+                onClick={stopSpeaking}
+                aria-label="Stop speaking"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--danger)] px-3 py-1.5 text-[12px] font-semibold text-[var(--white)] hover:opacity-90"
+              >
+                <Icon icon={ICONS.square} width={11} height={11} aria-hidden="true" />
+                Stop
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {

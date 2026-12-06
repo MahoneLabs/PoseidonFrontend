@@ -3,7 +3,13 @@ import * as Accordion from '@radix-ui/react-accordion'
 import { Icon } from '@iconify/react'
 import { LogoMark } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
-import { speak } from '../hooks/useTapToSpeak'
+import { speak, stopSpeaking, useIsSpeaking } from '../hooks/useTapToSpeak'
+import {
+  buildFullExplanationSpeech,
+  buildMapSpeech,
+  buildResultsSpeech,
+  buildSourcesSpeech,
+} from '../lib/voiceNarrator'
 import type { AskAnswerData } from '../services/types'
 import { UseCreateBriefingMutation } from '../services/mutations/ai'
 import { useWorkspaceStore, type AnswerViewTab } from '../state/useWorkspaceStore'
@@ -25,9 +31,33 @@ const OFFLINE_FALLBACK_SAMPLES = [
 export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
   const activeTab = useWorkspaceStore((s) => s.activeTab)
   const setActiveTab = useWorkspaceStore((s) => s.setActiveTab)
+  const selectedEventId = useWorkspaceStore((s) => s.selectedEventId)
   const openBriefing = useWorkspaceStore((s) => s.openBriefing)
+  const isSpeaking = useIsSpeaking()
 
   const { createBriefingMutationAsync, createBriefingIsPending } = UseCreateBriefingMutation()
+
+  const handleExplainAll = () => {
+    if (isSpeaking) {
+      stopSpeaking()
+      return
+    }
+    speak(buildFullExplanationSpeech(answer, selectedEventId))
+  }
+
+  const handleExplainCurrentTab = () => {
+    if (isSpeaking) {
+      stopSpeaking()
+      return
+    }
+    if (activeTab === 'map') {
+      speak(buildMapSpeech(answer, selectedEventId))
+    } else if (activeTab === 'table') {
+      speak(buildResultsSpeech(answer))
+    } else {
+      speak(buildSourcesSpeech(answer))
+    }
+  }
 
   const events = answer.events ?? []
   const vessels = answer.vessels ?? []
@@ -114,16 +144,29 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {(answer.speech || answer.summary) && (
+                  {(answer.speech || answer.summary || events.length > 0 || answer.sources) && (
                     <button
                       type="button"
-                      onClick={() => speak(answer.speech || answer.summary)}
-                      title="Read summary aloud"
-                      aria-label="Read summary aloud"
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-100)]"
+                      onClick={handleExplainAll}
+                      title={
+                        isSpeaking
+                          ? 'Stop voice explanation'
+                          : 'Explain summary, map, results, and sources aloud'
+                      }
+                      aria-label={isSpeaking ? 'Stop speaking' : 'Explain everything aloud'}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                        isSpeaking
+                          ? 'border-[var(--danger)] bg-[var(--danger)] text-[var(--white)]'
+                          : 'border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
+                      }`}
                     >
-                      <Icon icon={ICONS.volume2} width={14} height={14} aria-hidden="true" />
-                      Listen
+                      <Icon
+                        icon={isSpeaking ? ICONS.square : ICONS.volume2}
+                        width={isSpeaking ? 11 : 14}
+                        height={isSpeaking ? 11 : 14}
+                        aria-hidden="true"
+                      />
+                      {isSpeaking ? 'Stop' : 'Explain all'}
                     </button>
                   )}
 
@@ -175,27 +218,49 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
                   onValueChange={(v) => setActiveTab(v as AnswerViewTab)}
                   className="rounded-[14px] border border-[var(--blue-200)] bg-[var(--white)] p-3 shadow-[var(--shadow-card)] sm:p-4"
                 >
-                  <Tabs.List
-                    aria-label="Answer views"
-                    className="mb-3 flex flex-nowrap gap-1.5 overflow-x-auto border-b border-[var(--blue-200)] pb-2.5 sm:mb-4 sm:flex-wrap sm:overflow-visible sm:pb-3"
-                  >
-                    {(
-                      [
-                        { id: 'map', label: 'Map view', icon: ICONS.mapPin },
-                        { id: 'table', label: `Results (${events.length})`, icon: ICONS.ship },
-                        { id: 'sources', label: 'Sources & rules', icon: ICONS.database },
-                      ] as const
-                    ).map((tab) => (
-                      <Tabs.Trigger
-                        key={tab.id}
-                        value={tab.id}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-[12px] font-semibold text-[var(--ink-600)] transition-colors hover:bg-[var(--blue-50)] data-[state=active]:border-[var(--blue-200)] data-[state=active]:bg-[var(--blue-100)] data-[state=active]:text-[var(--navy-900)] sm:px-3.5 sm:text-[13px]"
-                      >
-                        <Icon icon={tab.icon} width={14} height={14} aria-hidden="true" />
-                        {tab.label}
-                      </Tabs.Trigger>
-                    ))}
-                  </Tabs.List>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--blue-200)] pb-2.5 sm:mb-4 sm:pb-3">
+                    <Tabs.List
+                      aria-label="Answer views"
+                      className="flex flex-nowrap gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible"
+                    >
+                      {(
+                        [
+                          { id: 'map', label: 'Map view', icon: ICONS.mapPin },
+                          { id: 'table', label: `Results (${events.length})`, icon: ICONS.ship },
+                          { id: 'sources', label: 'Sources & rules', icon: ICONS.database },
+                        ] as const
+                      ).map((tab) => (
+                        <Tabs.Trigger
+                          key={tab.id}
+                          value={tab.id}
+                          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-[12px] font-semibold text-[var(--ink-600)] transition-colors hover:bg-[var(--blue-50)] data-[state=active]:border-[var(--blue-200)] data-[state=active]:bg-[var(--blue-100)] data-[state=active]:text-[var(--navy-900)] sm:px-3.5 sm:text-[13px]"
+                        >
+                          <Icon icon={tab.icon} width={14} height={14} aria-hidden="true" />
+                          {tab.label}
+                        </Tabs.Trigger>
+                      ))}
+                    </Tabs.List>
+
+                    <button
+                      type="button"
+                      onClick={handleExplainCurrentTab}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] px-3 py-1 text-[11.5px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-50)]"
+                    >
+                      <Icon
+                        icon={isSpeaking ? ICONS.square : ICONS.volume2}
+                        width={isSpeaking ? 10 : 13}
+                        height={isSpeaking ? 10 : 13}
+                        aria-hidden="true"
+                      />
+                      {isSpeaking
+                        ? 'Stop'
+                        : activeTab === 'map'
+                          ? 'Explain map'
+                          : activeTab === 'table'
+                            ? 'Explain results'
+                            : 'Explain sources'}
+                    </button>
+                  </div>
 
                   <Tabs.Content value="map">
                     <WorkspaceMap events={events} vessels={vessels} />

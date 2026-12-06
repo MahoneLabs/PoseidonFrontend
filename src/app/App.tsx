@@ -6,6 +6,7 @@ import { useIsMobile } from '../hooks/useIsMobile'
 import { useLenis } from '../hooks/useLenis'
 import { DemoModal } from '../components/DemoModal'
 import { ToastViewport } from '../components/ToastViewport'
+import { LogoMark } from '../assets/Logo'
 import { Nav } from '../sections/Nav'
 import { Hero } from '../sections/Hero'
 import { Problem } from '../sections/Problem'
@@ -78,8 +79,25 @@ export function App() {
             element={
               <Suspense
                 fallback={
-                  <div className="flex h-dvh items-center justify-center bg-[var(--blue-50)] text-[14px] font-semibold text-[var(--navy-700)]">
-                    Loading Poseidon workspace…
+                  <div
+                    role="status"
+                    aria-label="Loading Poseidon workspace"
+                    className="flex h-dvh items-center justify-center bg-[var(--blue-50)]"
+                  >
+                    <div className="relative flex h-24 w-24 items-center justify-center">
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-[var(--blue-500)]/15 motion-safe:animate-ping"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-2 rounded-full border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)]"
+                      />
+                      <div className="relative motion-safe:animate-pulse">
+                        <LogoMark size={42} variant="blue" />
+                      </div>
+                    </div>
+                    <span className="sr-only">Loading Poseidon workspace</span>
                   </div>
                 }
               >

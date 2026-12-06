@@ -12,6 +12,8 @@ import { EventMarkerIcon } from '../components/EventMarkerIcon'
 import { ForReviewChip } from '../components/ForReviewChip'
 import { ICONS } from '../lib/icons'
 import { formatDurationHours, formatNm, formatUtcTimestamp } from '../lib/format'
+import { speak } from '../hooks/useTapToSpeak'
+import { buildSelectedVesselSpeech } from '../lib/voiceNarrator'
 import type { FlaggedEventDto, VesselDto } from '../services/types'
 import { UseGetMapPlacesQuery, UseGetMapZonesQuery } from '../services/queries/map'
 import { UseRefreshMapLayersMutation } from '../services/mutations/map'
@@ -902,6 +904,14 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
                 >
                   <Icon icon={ICONS.compass} width={13} height={13} aria-hidden="true" />
                   Fit track
+                </button>
+                <button
+                  type="button"
+                  onClick={() => speak(buildSelectedVesselSpeech(selectedEvent, selectedVessel))}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-1 text-[11px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-50)]"
+                >
+                  <Icon icon={ICONS.volume2} width={13} height={13} aria-hidden="true" />
+                  Explain ship
                 </button>
                 {selectedVesselEvents.length > 1 && (
                   <button
