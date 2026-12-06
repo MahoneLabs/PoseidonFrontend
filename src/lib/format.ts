@@ -31,3 +31,28 @@ export function formatDurationHours(hours: number): string {
 export function formatNm(nm: number): string {
   return `${Math.round(nm)} NM`
 }
+
+/**
+ * Replaces snake_case / underscore tokens from backend labels with clean readable English.
+ */
+export function cleanApiLabel(raw?: string | null): string {
+  if (!raw) return ''
+  return raw
+    .replace(/\bais_gap\b/gi, 'AIS gap')
+    .replace(/\binshore_fishing\b/gi, 'inshore fishing')
+    .replace(/\bport_visit\b/gi, 'port visit')
+    .replace(/\bdark_vessel\b/gi, 'dark vessel')
+    .replace(/_/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
+/**
+ * Filters out redundant date-clamping notices ("You asked about ... our data covers ...").
+ */
+export function filterDisplayLimitations(limitations?: string[] | null): string[] {
+  if (!limitations || limitations.length === 0) return []
+  return limitations.filter(
+    (item) => !/you asked about .* our data covers/i.test(item),
+  )
+}

@@ -53,9 +53,17 @@ export function WorkspaceEventsTable({
 }: WorkspaceEventsTableProps) {
   const selectedEventId = useWorkspaceStore((s) => s.selectedEventId)
   const setSelectedEventId = useWorkspaceStore((s) => s.setSelectedEventId)
+  const setActiveTab = useWorkspaceStore((s) => s.setActiveTab)
+  const dispatchMapCommand = useWorkspaceStore((s) => s.dispatchMapCommand)
   const eventTypeFilter = useWorkspaceStore((s) => s.eventTypeFilter)
   const setEventTypeFilter = useWorkspaceStore((s) => s.setEventTypeFilter)
   const loadMoreTrigger = useWorkspaceStore((s) => s.loadMoreTrigger)
+
+  const handleRowClick = (eventId: string) => {
+    setSelectedEventId(eventId)
+    dispatchMapCommand({ type: 'focus_event', eventId })
+    setActiveTab('map')
+  }
 
   const [loadMoreCursor, setLoadMoreCursor] = useState<string | null>(null)
   const [extraEvents, setExtraEvents] = useState<FlaggedEventDto[]>([])
@@ -303,7 +311,8 @@ export function WorkspaceEventsTable({
                     return (
                       <tr
                         key={row.id}
-                        onClick={() => setSelectedEventId(row.original.id)}
+                        onClick={() => handleRowClick(row.original.id)}
+                        title="Click to view this event and vessel track on the map"
                         className={`cursor-pointer border-t border-[var(--blue-200)] transition-colors ${
                           isSelected
                             ? 'bg-[var(--blue-100)] border-l-4 border-l-[var(--blue-500)]'

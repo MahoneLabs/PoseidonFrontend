@@ -21,10 +21,11 @@ export type AnswerViewTab = 'map' | 'table' | 'sources'
 
 export interface MapVoiceCommand {
   id: number
-  type: 'zoom_to' | 'zoom_in' | 'zoom_out'
+  type: 'zoom_to' | 'zoom_in' | 'zoom_out' | 'focus_event'
   placeId?: string | null
   placeKind?: string | null
   placeName?: string | null
+  eventId?: string | null
 }
 
 interface WorkspaceState {
@@ -47,6 +48,7 @@ interface WorkspaceState {
   startNewChat: () => void
   selectSession: (sessionId: string) => void
   deleteSession: (sessionId: string) => void
+  clearAllSessions: () => void
   appendPendingTurn: (question: string) => { sessionId: string; turnId: string }
   resolveTurnSuccess: (sessionId: string, turnId: string, answer: AskAnswerData) => void
   resolveTurnError: (sessionId: string, turnId: string, errorMessage: string) => void
@@ -107,6 +109,16 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           activeSessionId:
             state.activeSessionId === sessionId ? null : state.activeSessionId,
         })),
+
+      clearAllSessions: () =>
+        set({
+          sessions: [],
+          activeSessionId: null,
+          selectedEventId: null,
+          hoveredEventId: null,
+          eventTypeFilter: 'all',
+          activeTab: 'map',
+        }),
 
       appendPendingTurn: (question) => {
         const now = new Date().toISOString()

@@ -11,7 +11,7 @@ import { EVENT_STYLES, type EventType } from '../lib/eventStyles'
 import { EventMarkerIcon } from '../components/EventMarkerIcon'
 import { ForReviewChip } from '../components/ForReviewChip'
 import { ICONS } from '../lib/icons'
-import { formatDurationHours, formatNm, formatUtcTimestamp } from '../lib/format'
+import { cleanApiLabel, formatDurationHours, formatNm, formatUtcTimestamp } from '../lib/format'
 import { speak } from '../hooks/useTapToSpeak'
 import { buildSelectedVesselSpeech } from '../lib/voiceNarrator'
 import type { FlaggedEventDto, VesselDto } from '../services/types'
@@ -670,19 +670,46 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
     setSelectedEventId,
   ])
 
-  // 6. Auto-fit bounds whenever a new set of events arrives
+  // 6. Auto-fit bounds whenever a new set of events arrives (unless focusing a specific clicked event)
   useEffect(() => {
+    if (mapCommand?.type === 'focus_event' && mapCommand.eventId) {
+      return
+    }
     if (displayedEvents.length > 0) {
       fitMapToEvents(false)
     }
-  }, [events, eventTypeFilter, onlySelectedVessel, fitMapToEvents, displayedEvents.length])
+  }, [events, eventTypeFilter, onlySelectedVessel, fitMapToEvents, displayedEvents.length, mapCommand])
 
-  // 7. Execute voice map commands (zoom_to, zoom_in, zoom_out)
+  // 7. Execute voice & table-click map commands (zoom_to, zoom_in, zoom_out, focus_event)
   const lastHandledCmdRef = useRef<number | null>(null)
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapCommand || lastHandledCmdRef.current === mapCommand.id) return
     lastHandledCmdRef.current = mapCommand.id
+
+    if (mapCommand.type === 'focus_event' && mapCommand.eventId) {
+      const targetEv = visibleEvents.find((e) => e.id === mapCommand.eventId)
+      if (!targetEv) return
+      const targetVesselId = targetEv.vesselIds?.[0]
+      const vesselEvs = targetVesselId
+        ? visibleEvents.filter((e) => e.vesselIds?.[0] === targetVesselId)
+        : [targetEv]
+      const pts: [number, number][] = []
+      for (const ev of vesselEvs) {
+        if (typeof ev.position?.[0] === 'number' && typeof ev.position?.[1] === 'number') {
+          pts.push([ev.position[1], ev.position[0]])
+        }
+        if (typeof ev.endPosition?.[0] === 'number' && typeof ev.endPosition?.[1] === 'number') {
+          pts.push([ev.endPosition[1], ev.endPosition[0]])
+        }
+      }
+      if (pts.length === 1) {
+        map.flyTo(pts[0], 10, { duration: 0.65 })
+      } else if (pts.length > 1) {
+        map.fitBounds(L.latLngBounds(pts), { padding: [56, 56], maxZoom: 11, animate: true })
+      }
+      return
+    }
 
     if (mapCommand.type === 'zoom_in') {
       map.zoomIn(1, { animate: true })
@@ -735,7 +762,7 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
         map.flyTo([matchedPlace.lat, matchedPlace.lon], 10, { duration: 0.75 })
       }
     }
-  }, [mapCommand, mapZonesData, places])
+  }, [mapCommand, mapZonesData, places, visibleEvents])
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -892,7 +919,7 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
               </h4>
               <p className="mt-0.5 font-mono text-[11.5px] text-[var(--ink-500)]">
                 MMSI {selectedVessel?.mmsi || 'N/A'} &middot; {selectedVessel?.flag || 'Flag N/A'}{' '}
-                &middot; {selectedVessel?.type || 'Vessel'}
+                &middot; {cleanApiLabel(selectedVessel?.type) || 'Vessel'}
               </p>
 
               {/* Vessel Trajectory Actions */}

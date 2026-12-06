@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Icon } from '@iconify/react'
 import { LogoLockup } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
-import { formatUtcTimestamp } from '../lib/format'
+import { cleanApiLabel, filterDisplayLimitations, formatUtcTimestamp } from '../lib/format'
 import { speak, stopSpeaking, useIsSpeaking } from '../hooks/useTapToSpeak'
 import { buildBriefingSpeech } from '../lib/voiceNarrator'
 import { useWorkspaceStore } from '../state/useWorkspaceStore'
@@ -64,10 +64,12 @@ export function BriefingModal() {
   const setOpen = useWorkspaceStore((s) => s.setBriefingModalOpen)
   const setSelectedEventId = useWorkspaceStore((s) => s.setSelectedEventId)
   const setActiveTab = useWorkspaceStore((s) => s.setActiveTab)
+  const dispatchMapCommand = useWorkspaceStore((s) => s.dispatchMapCommand)
   const isSpeaking = useIsSpeaking()
 
   const handleCitationClick = (rowId: string) => {
     setSelectedEventId(rowId)
+    dispatchMapCommand({ type: 'focus_event', eventId: rowId })
     setActiveTab('map')
     setOpen(false)
   }
@@ -138,7 +140,7 @@ export function BriefingModal() {
                 </div>
 
                 <Dialog.Title className="mt-3.5 text-[17px] font-extrabold leading-snug text-[var(--white)] sm:mt-4 sm:text-[22px]">
-                  {briefing.title}
+                  {cleanApiLabel(briefing.title)}
                 </Dialog.Title>
                 <Dialog.Description className="mt-1 font-mono text-[11px] text-[var(--blue-300)] sm:text-[12px]">
                   Generated {formatUtcTimestamp(briefing.generatedAt)}
@@ -187,12 +189,12 @@ export function BriefingModal() {
                     </div>
                   )}
 
-                  {briefing.limitations.length > 0 && (
+                  {filterDisplayLimitations(briefing.limitations).length > 0 && (
                     <div className="rounded-[10px] border border-[var(--warning-fg)]/25 bg-[var(--warning-bg)] p-3 text-[var(--ink-900)]">
                       <p className="font-bold">Important notes</p>
                       <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[var(--ink-600)]">
-                        {briefing.limitations.map((lim, i) => (
-                          <li key={i}>{lim}</li>
+                        {filterDisplayLimitations(briefing.limitations).map((lim, i) => (
+                          <li key={i}>{cleanApiLabel(lim)}</li>
                         ))}
                       </ul>
                     </div>

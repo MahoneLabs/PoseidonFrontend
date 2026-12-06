@@ -45,6 +45,7 @@ export function WorkspacePage() {
   const startNewChat = useWorkspaceStore((s) => s.startNewChat)
   const selectSession = useWorkspaceStore((s) => s.selectSession)
   const deleteSession = useWorkspaceStore((s) => s.deleteSession)
+  const clearAllSessions = useWorkspaceStore((s) => s.clearAllSessions)
   const setActiveTab = useWorkspaceStore((s) => s.setActiveTab)
   const appendPendingTurn = useWorkspaceStore((s) => s.appendPendingTurn)
   const resolveTurnSuccess = useWorkspaceStore((s) => s.resolveTurnSuccess)
@@ -71,6 +72,11 @@ export function WorkspacePage() {
     .reverse()
     .find((t) => t.answer?.id)?.answer
   const lastAnswerId = lastAnswer?.id
+  const hasResults = Boolean(
+    lastAnswer &&
+      lastAnswer.status !== 'error' &&
+      ((lastAnswer.events?.length ?? 0) > 0 || Boolean(lastAnswer.sources)),
+  )
 
   // Handle completed voice recording via POST /api/transcribe
   const handleVoiceAudio = useCallback(
@@ -320,76 +326,82 @@ export function WorkspacePage() {
               {sidebarOpen && <span className="truncate">New chat</span>}
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('map')
-                if (window.innerWidth < 768) setSidebarOpen(false)
-              }}
-              title="Map view"
-              aria-label="Map view"
-              className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
-                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
-              }`}
-            >
-              <Icon icon={ICONS.mapPin} width={17} height={17} className="shrink-0" aria-hidden="true" />
-              {sidebarOpen && <span className="truncate">Map view</span>}
-            </button>
+            {hasResults && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('map')
+                    if (window.innerWidth < 768) setSidebarOpen(false)
+                  }}
+                  title="Map view"
+                  aria-label="Map view"
+                  className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
+                    sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+                  }`}
+                >
+                  <Icon icon={ICONS.mapPin} width={17} height={17} className="shrink-0" aria-hidden="true" />
+                  {sidebarOpen && <span className="truncate">Map view</span>}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('table')
-                if (window.innerWidth < 768) setSidebarOpen(false)
-              }}
-              title="Vessel results"
-              aria-label="Vessel results"
-              className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
-                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
-              }`}
-            >
-              <Icon icon={ICONS.ship} width={17} height={17} className="shrink-0" aria-hidden="true" />
-              {sidebarOpen && <span className="truncate">Vessel results</span>}
-            </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('table')
+                    if (window.innerWidth < 768) setSidebarOpen(false)
+                  }}
+                  title="Vessel results"
+                  aria-label="Vessel results"
+                  className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
+                    sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+                  }`}
+                >
+                  <Icon icon={ICONS.ship} width={17} height={17} className="shrink-0" aria-hidden="true" />
+                  {sidebarOpen && <span className="truncate">Vessel results</span>}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('sources')
-                if (window.innerWidth < 768) setSidebarOpen(false)
-              }}
-              title="Sources & rules"
-              aria-label="Sources & rules"
-              className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
-                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
-              }`}
-            >
-              <Icon icon={ICONS.database} width={17} height={17} className="shrink-0" aria-hidden="true" />
-              {sidebarOpen && <span className="truncate">Sources &amp; rules</span>}
-            </button>
-
-            <Link
-              to="/"
-              title="Landing page"
-              aria-label="Landing page"
-              className={`flex items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
-                sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
-              }`}
-            >
-              <Icon icon={ICONS.compass} width={17} height={17} className="shrink-0" aria-hidden="true" />
-              {sidebarOpen && <span className="truncate">Landing page</span>}
-            </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('sources')
+                    if (window.innerWidth < 768) setSidebarOpen(false)
+                  }}
+                  title="Sources & rules"
+                  aria-label="Sources & rules"
+                  className={`flex cursor-pointer items-center rounded-[10px] text-[13px] font-semibold text-[var(--blue-100)]/85 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)] ${
+                    sidebarOpen ? 'gap-3 px-3 py-2' : 'h-9 w-9 justify-center self-center sm:h-10 sm:w-10'
+                  }`}
+                >
+                  <Icon icon={ICONS.database} width={17} height={17} className="shrink-0" aria-hidden="true" />
+                  {sidebarOpen && <span className="truncate">Sources &amp; rules</span>}
+                </button>
+              </>
+            )}
           </nav>
 
           {/* Recent Chats (visible when sidebar is expanded) */}
           {sidebarOpen && (
             <div className="mt-6 flex-1 overflow-y-auto px-2.5 pb-4">
-              <p className="px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--blue-300)]/70">
-                Recent chats
-              </p>
+              <div className="flex items-center justify-between gap-2 px-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--blue-300)]/70">
+                  Recent chats
+                </p>
+                {sessions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopSpeaking()
+                      clearAllSessions()
+                    }}
+                    className="cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-semibold text-[var(--blue-300)]/80 transition-colors hover:bg-[var(--white)]/10 hover:text-[var(--white)]"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
               {sessions.length === 0 ? (
                 <p className="mt-2 px-2.5 text-[12px] text-[var(--blue-300)]/60">
-                  Your maritime questions will appear here.
+                  Your recent chats will appear here.
                 </p>
               ) : (
                 <ul className="mt-2 space-y-1">

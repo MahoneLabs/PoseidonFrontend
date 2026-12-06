@@ -3,6 +3,7 @@ import * as Accordion from '@radix-ui/react-accordion'
 import { Icon } from '@iconify/react'
 import { LogoMark } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
+import { cleanApiLabel, filterDisplayLimitations } from '../lib/format'
 import { speak, stopSpeaking, useIsSpeaking } from '../hooks/useTapToSpeak'
 import {
   buildFullExplanationSpeech,
@@ -61,9 +62,9 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
 
   const events = answer.events ?? []
   const vessels = answer.vessels ?? []
-  const limitations = answer.limitations ?? []
+  const limitations = filterDisplayLimitations(answer.limitations)
   const isError = answer.status === 'error'
-  const toolLabel = answer.tool?.label || answer.tool?.name
+  const toolLabel = cleanApiLabel(answer.tool?.label || answer.tool?.name)
 
   const handleGenerateBriefing = async () => {
     try {

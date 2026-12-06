@@ -1,5 +1,11 @@
 import { EVENT_STYLES, type EventType } from './eventStyles'
-import { formatDurationHours, formatNm, formatUtcTimestamp } from './format'
+import {
+  cleanApiLabel,
+  filterDisplayLimitations,
+  formatDurationHours,
+  formatNm,
+  formatUtcTimestamp,
+} from './format'
 import type {
   AskAnswerData,
   BriefingData,
@@ -210,9 +216,9 @@ export function buildSourcesSpeech(answer: AskAnswerData): string {
     parts.push('No source metadata was returned for this answer.')
   }
 
-  const limitations = answer.limitations ?? []
+  const limitations = filterDisplayLimitations(answer.limitations)
   if (limitations.length > 0) {
-    parts.push(`Important note: ${limitations.join(' ')}`)
+    parts.push(`Important note: ${limitations.map(cleanApiLabel).join(' ')}`)
   }
 
   return parts.join(' ')
@@ -261,8 +267,9 @@ export function buildBriefingSpeech(briefing: BriefingData): string {
     }
   }
 
-  if (briefing.limitations.length > 0) {
-    parts.push(`Important notes: ${briefing.limitations.join(' ')}`)
+  const briefingLimitations = filterDisplayLimitations(briefing.limitations)
+  if (briefingLimitations.length > 0) {
+    parts.push(`Important notes: ${briefingLimitations.map(cleanApiLabel).join(' ')}`)
   }
 
   return parts.join(' ')
