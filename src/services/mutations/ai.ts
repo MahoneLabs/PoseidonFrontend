@@ -68,3 +68,35 @@ export const UseCreateBriefingMutation = () => {
     resetBriefing,
   }
 }
+
+// ── Transcribe Voice Note (POST /api/transcribe) ──────────────────────────────
+export const UseTranscribeMutation = () => {
+  const {
+    isPending: transcribeIsPending,
+    mutate: transcribeMutation,
+    mutateAsync: transcribeMutationAsync,
+    data: transcribeData,
+    error: transcribeError,
+    reset: resetTranscribe,
+  } = useMutation({
+    mutationFn: async (audioBlob: Blob) => await aiService.transcribeService(audioBlob),
+    onError: (error: unknown) => {
+      showPoseidonToast(
+        'error',
+        getApiErrorMessage(
+          error,
+          "Voice input isn't available right now. Please type your question instead.",
+        ),
+      )
+    },
+  })
+
+  return {
+    transcribeIsPending,
+    transcribeMutation,
+    transcribeMutationAsync,
+    transcribeData,
+    transcribeError,
+    resetTranscribe,
+  }
+}

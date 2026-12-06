@@ -165,6 +165,7 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
   const selectedEventId = useWorkspaceStore((s) => s.selectedEventId)
   const setSelectedEventId = useWorkspaceStore((s) => s.setSelectedEventId)
   const eventTypeFilter = useWorkspaceStore((s) => s.eventTypeFilter)
+  const mapCommand = useWorkspaceStore((s) => s.mapCommand)
 
   const [basemap, setBasemap] = useState<BasemapStyle>('osm')
   const [showPorts, setShowPorts] = useState(true)
@@ -673,6 +674,66 @@ export function WorkspaceMap({ events, vessels }: WorkspaceMapProps) {
       fitMapToEvents(false)
     }
   }, [events, eventTypeFilter, onlySelectedVessel, fitMapToEvents, displayedEvents.length])
+
+  // 7. Execute voice map commands (zoom_to, zoom_in, zoom_out)
+  const lastHandledCmdRef = useRef<number | null>(null)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapCommand || lastHandledCmdRef.current === mapCommand.id) return
+    lastHandledCmdRef.current = mapCommand.id
+
+    if (mapCommand.type === 'zoom_in') {
+      map.zoomIn(1, { animate: true })
+      return
+    }
+    if (mapCommand.type === 'zoom_out') {
+      map.zoomOut(1, { animate: true })
+      return
+    }
+    if (mapCommand.type === 'zoom_to') {
+      const targetId = (mapCommand.placeId || '').toLowerCase().trim()
+      const targetName = (mapCommand.placeName || '').toLowerCase().trim()
+
+      if (mapCommand.placeKind === 'zone') {
+        const features = mapZonesData?.data?.features ?? []
+        const matchedZone = features.find((f) => {
+          const fid = String(f.id ?? f.properties?.id ?? '').toLowerCase()
+          const fname = String(f.properties?.name ?? '').toLowerCase()
+          return (
+            (targetId && (fid === targetId || fid.includes(targetId))) ||
+            (targetName && fname.includes(targetName))
+          )
+        })
+        if (matchedZone) {
+          const bounds = L.geoJSON(matchedZone as GeoJSON.GeoJsonObject).getBounds()
+          if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [36, 36], animate: true })
+            return
+          }
+        }
+        if (targetId.includes('inshore') || targetName.includes('inshore')) {
+          const pts = NIGERIA_INSHORE_ZONE_COORDS.map(([lon, lat]) => [lat, lon] as [number, number])
+          map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], animate: true })
+          return
+        }
+        map.fitBounds(NIGERIA_EEZ_BOUNDS, { padding: [24, 24], animate: true })
+        return
+      }
+
+      // Match against /api/map/places (or fallback NIGERIAN_PLACES)
+      const matchedPlace = places.find((p) => {
+        const pid = p.id.toLowerCase()
+        const pname = p.name.toLowerCase()
+        return (
+          (targetId && (pid === targetId || pid.includes(targetId) || pname.includes(targetId))) ||
+          (targetName && (pname === targetName || pname.includes(targetName)))
+        )
+      })
+      if (matchedPlace) {
+        map.flyTo([matchedPlace.lat, matchedPlace.lon], 10, { duration: 0.75 })
+      }
+    }
+  }, [mapCommand, mapZonesData, places])
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">

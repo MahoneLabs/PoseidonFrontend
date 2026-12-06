@@ -3,6 +3,7 @@ import * as Accordion from '@radix-ui/react-accordion'
 import { Icon } from '@iconify/react'
 import { LogoMark } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
+import { speak } from '../hooks/useTapToSpeak'
 import type { AskAnswerData } from '../services/types'
 import { UseCreateBriefingMutation } from '../services/mutations/ai'
 import { useWorkspaceStore, type AnswerViewTab } from '../state/useWorkspaceStore'
@@ -112,17 +113,32 @@ export function AnswerCard({ answer, onFollowUp }: AnswerCardProps) {
                   </span>
                 </div>
 
-                {events.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleGenerateBriefing}
-                    disabled={createBriefingIsPending}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--blue-600)] px-3 py-1.5 text-[12px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:opacity-60 sm:px-3.5"
-                  >
-                    <Icon icon={ICONS.fileText} width={14} height={14} aria-hidden="true" />
-                    {createBriefingIsPending ? 'Generating…' : 'Generate briefing'}
-                  </button>
-                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(answer.speech || answer.summary) && (
+                    <button
+                      type="button"
+                      onClick={() => speak(answer.speech || answer.summary)}
+                      title="Read summary aloud"
+                      aria-label="Read summary aloud"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-100)]"
+                    >
+                      <Icon icon={ICONS.volume2} width={14} height={14} aria-hidden="true" />
+                      Listen
+                    </button>
+                  )}
+
+                  {events.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleGenerateBriefing}
+                      disabled={createBriefingIsPending}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--blue-600)] px-3 py-1.5 text-[12px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:opacity-60 sm:px-3.5"
+                    >
+                      <Icon icon={ICONS.fileText} width={14} height={14} aria-hidden="true" />
+                      {createBriefingIsPending ? 'Generating…' : 'Generate briefing'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {(answer.summary || answer.message) && (

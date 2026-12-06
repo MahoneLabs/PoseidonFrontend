@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   getCoreRowModel,
   getSortedRowModel,
@@ -53,6 +53,7 @@ export function WorkspaceEventsTable({
   const setSelectedEventId = useWorkspaceStore((s) => s.setSelectedEventId)
   const eventTypeFilter = useWorkspaceStore((s) => s.eventTypeFilter)
   const setEventTypeFilter = useWorkspaceStore((s) => s.setEventTypeFilter)
+  const loadMoreTrigger = useWorkspaceStore((s) => s.loadMoreTrigger)
 
   const [loadMoreCursor, setLoadMoreCursor] = useState<string | null>(null)
   const [extraEvents, setExtraEvents] = useState<FlaggedEventDto[]>([])
@@ -185,13 +186,22 @@ export function WorkspaceEventsTable({
     overscan: 8,
   })
 
-  const handleLoadMore = () => {
+  const handleLoadMore = useCallback(() => {
     if (!effectiveNextCursor) return
     if (answerEventsData?.data?.events) {
       setExtraEvents((prev) => [...prev, ...answerEventsData.data.events])
     }
     setLoadMoreCursor(effectiveNextCursor)
-  }
+  }, [effectiveNextCursor, answerEventsData])
+
+  // Trigger pagination when voice command "load_more" fires
+  const lastLoadMoreRef = useRef(loadMoreTrigger)
+  useEffect(() => {
+    if (loadMoreTrigger !== lastLoadMoreRef.current) {
+      lastLoadMoreRef.current = loadMoreTrigger
+      handleLoadMore()
+    }
+  }, [loadMoreTrigger, handleLoadMore])
 
   return (
     <div className="space-y-3">

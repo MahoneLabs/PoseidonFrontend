@@ -57,9 +57,13 @@ instance.interceptors.response.use(
   },
 )
 
-// Helper to determine if data is FormData
+// Helpers to detect FormData or raw binary Blob (e.g. voice recordings)
 const isFormData = (data: unknown): data is FormData => {
   return Boolean(data && typeof (data as FormData).append === 'function')
+}
+
+const isBlob = (data: unknown): data is Blob => {
+  return typeof Blob !== 'undefined' && data instanceof Blob
 }
 
 // Open-access request helper (Poseidon web app requires no authentication)
@@ -70,9 +74,17 @@ export const unauthorizedRequest = async <T, K>(
   signal?: AbortSignal,
 ): Promise<K> => {
   const isForm = isFormData(data)
-  const headers: Record<string, string> = isForm
-    ? { 'Content-Type': 'multipart/form-data' }
-    : { ...defaultHeaders }
+  const isRawBlob = isBlob(data)
+
+  let headers: Record<string, string>
+  if (isForm) {
+    headers = { 'Content-Type': 'multipart/form-data', Accept: 'application/json' }
+  } else if (isRawBlob) {
+    const baseMime = (data.type || 'audio/webm').split(';')[0].trim() || 'audio/webm'
+    headers = { 'Content-Type': baseMime, Accept: 'application/json' }
+  } else {
+    headers = { ...defaultHeaders }
+  }
 
   const config: AxiosRequestConfig<T> = {
     method,

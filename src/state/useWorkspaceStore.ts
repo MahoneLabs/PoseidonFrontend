@@ -19,6 +19,14 @@ export interface ChatSession {
 
 export type AnswerViewTab = 'map' | 'table' | 'sources'
 
+export interface MapVoiceCommand {
+  id: number
+  type: 'zoom_to' | 'zoom_in' | 'zoom_out'
+  placeId?: string | null
+  placeKind?: string | null
+  placeName?: string | null
+}
+
 interface WorkspaceState {
   sidebarOpen: boolean
   sessions: ChatSession[]
@@ -29,6 +37,10 @@ interface WorkspaceState {
   eventTypeFilter: string
   activeBriefing: BriefingData | null
   briefingModalOpen: boolean
+  readAloud: boolean
+  voiceHelpOpen: boolean
+  mapCommand: MapVoiceCommand | null
+  loadMoreTrigger: number
 
   setSidebarOpen: (open: boolean) => void
   toggleSidebar: () => void
@@ -44,6 +56,10 @@ interface WorkspaceState {
   setEventTypeFilter: (type: string) => void
   openBriefing: (briefing: BriefingData) => void
   setBriefingModalOpen: (open: boolean) => void
+  toggleReadAloud: () => void
+  setVoiceHelpOpen: (open: boolean) => void
+  dispatchMapCommand: (cmd: Omit<MapVoiceCommand, 'id'>) => void
+  triggerLoadMore: () => void
 }
 
 const MAX_STORED_SESSIONS = 25
@@ -60,6 +76,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       eventTypeFilter: 'all',
       activeBriefing: null,
       briefingModalOpen: false,
+      readAloud: false,
+      voiceHelpOpen: false,
+      mapCommand: null,
+      loadMoreTrigger: 0,
 
       setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
@@ -161,12 +181,20 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       setEventTypeFilter: (eventTypeFilter) => set({ eventTypeFilter }),
       openBriefing: (activeBriefing) => set({ activeBriefing, briefingModalOpen: true }),
       setBriefingModalOpen: (briefingModalOpen) => set({ briefingModalOpen }),
+      toggleReadAloud: () => set((s) => ({ readAloud: !s.readAloud })),
+      setVoiceHelpOpen: (voiceHelpOpen) => set({ voiceHelpOpen }),
+      dispatchMapCommand: (cmd) =>
+        set({
+          mapCommand: { ...cmd, id: Date.now() + Math.random() },
+        }),
+      triggerLoadMore: () => set((s) => ({ loadMoreTrigger: s.loadMoreTrigger + 1 })),
     }),
     {
       name: 'poseidon-recent-chats',
       partialize: (state) => ({
         sessions: state.sessions,
         activeSessionId: state.activeSessionId,
+        readAloud: state.readAloud,
       }),
     },
   ),

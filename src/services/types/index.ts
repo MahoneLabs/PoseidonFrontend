@@ -86,6 +86,7 @@ export interface AskAnswerData {
   status: 'ok' | 'clarification' | 'empty' | 'error' | string
   tool?: AskToolDto | null
   summary: string
+  speech?: string | null
   events: FlaggedEventDto[]
   vessels: VesselDto[]
   sources?: AnswerSourcesDto | null
@@ -138,6 +139,46 @@ export interface BriefingData {
   limitations: string[]
   generatedBy?: string
 }
+
+// ── POST /api/transcribe ──────────────────────────────────────────────────────
+export type VoiceCommandAction =
+  | 'zoom_to'
+  | 'zoom_in'
+  | 'zoom_out'
+  | 'show_map'
+  | 'show_results'
+  | 'show_sources'
+  | 'make_briefing'
+  | 'load_more'
+  | 'read_summary'
+  | 'stop'
+  | 'new_chat'
+  | 'help'
+
+export interface VoiceCommandDto {
+  action: VoiceCommandAction | string
+  placeId?: string | null
+  placeKind?: 'place' | 'zone' | string | null
+  placeName?: string | null
+}
+
+export interface TranscribeData {
+  text: string
+  command?: VoiceCommandDto | null
+}
+
+export const transcribeDataSchema = z.object({
+  text: z.string().default(''),
+  command: z
+    .object({
+      action: z.string(),
+      placeId: z.string().nullable().optional(),
+      placeKind: z.string().nullable().optional(),
+      placeName: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+})
 
 // ── GET /api/map/zones & GET /api/map/places ──────────────────────────────────
 export interface GeoJsonFeatureDto {
@@ -220,6 +261,7 @@ export const askAnswerDataSchema = z.object({
     .nullable()
     .optional(),
   summary: z.string().default(''),
+  speech: z.string().nullable().optional(),
   events: z.array(flaggedEventSchema).default([]),
   vessels: z
     .array(

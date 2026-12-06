@@ -1,13 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@iconify/react'
 import { LogoLockup, LogoMark } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
-import { UseAskMutation } from '../services/mutations/ai'
+import { speak, stopSpeaking, useTapToSpeak } from '../hooks/useTapToSpeak'
+import {
+  UseAskMutation,
+  UseCreateBriefingMutation,
+  UseTranscribeMutation,
+} from '../services/mutations/ai'
 import { getApiErrorMessage } from '../services/utils'
+import { showPoseidonToast } from '../utils/toast'
 import { useWorkspaceStore } from '../state/useWorkspaceStore'
 import { AnswerCard } from './AnswerCard'
 import { BriefingModal } from './BriefingModal'
+import { VoiceHelpModal } from './VoiceHelpModal'
 
 const STARTER_PROMPTS = [
   {
@@ -41,16 +48,132 @@ export function WorkspacePage() {
   const appendPendingTurn = useWorkspaceStore((s) => s.appendPendingTurn)
   const resolveTurnSuccess = useWorkspaceStore((s) => s.resolveTurnSuccess)
   const resolveTurnError = useWorkspaceStore((s) => s.resolveTurnError)
+  const readAloud = useWorkspaceStore((s) => s.readAloud)
+  const toggleReadAloud = useWorkspaceStore((s) => s.toggleReadAloud)
+  const openBriefing = useWorkspaceStore((s) => s.openBriefing)
+  const setVoiceHelpOpen = useWorkspaceStore((s) => s.setVoiceHelpOpen)
+  const dispatchMapCommand = useWorkspaceStore((s) => s.dispatchMapCommand)
+  const triggerLoadMore = useWorkspaceStore((s) => s.triggerLoadMore)
 
   const [input, setInput] = useState('')
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const threadEndRef = useRef<HTMLDivElement | null>(null)
   const { askMutationAsync, askIsPending } = UseAskMutation()
+  const { transcribeMutationAsync, transcribeIsPending } = UseTranscribeMutation()
+  const { createBriefingMutationAsync } = UseCreateBriefingMutation()
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null
-  const lastAnswerId = activeSession?.turns
+  const lastAnswer = activeSession?.turns
     .slice()
     .reverse()
-    .find((t) => t.answer?.id)?.answer?.id
+    .find((t) => t.answer?.id)?.answer
+  const lastAnswerId = lastAnswer?.id
+
+  // Handle completed voice recording via POST /api/transcribe
+  const handleVoiceAudio = useCallback(
+    async (audioBlob: Blob) => {
+      try {
+        const res = await transcribeMutationAsync(audioBlob)
+        const payload = res?.data
+        if (!payload) return
+
+        const cmd = payload.command
+        if (cmd?.action) {
+          switch (cmd.action) {
+            case 'zoom_to':
+              setActiveTab('map')
+              dispatchMapCommand({
+                type: 'zoom_to',
+                placeId: cmd.placeId,
+                placeKind: cmd.placeKind,
+                placeName: cmd.placeName,
+              })
+              showPoseidonToast('info', `Zooming to ${cmd.placeName || cmd.placeId || 'location'}`)
+              return
+            case 'zoom_in':
+              setActiveTab('map')
+              dispatchMapCommand({ type: 'zoom_in' })
+              return
+            case 'zoom_out':
+              setActiveTab('map')
+              dispatchMapCommand({ type: 'zoom_out' })
+              return
+            case 'show_map':
+              setActiveTab('map')
+              return
+            case 'show_results':
+              setActiveTab('table')
+              return
+            case 'show_sources':
+              setActiveTab('sources')
+              return
+            case 'make_briefing':
+              if (lastAnswer?.id) {
+                try {
+                  const briefRes = await createBriefingMutationAsync({ answerId: lastAnswer.id })
+                  if (briefRes?.data) openBriefing(briefRes.data)
+                } catch {
+                  // Toast handled by mutation
+                }
+              } else {
+                showPoseidonToast('info', 'Ask a question first to generate a briefing.')
+              }
+              return
+            case 'load_more':
+              setActiveTab('table')
+              triggerLoadMore()
+              return
+            case 'read_summary':
+              if (lastAnswer?.speech || lastAnswer?.summary) {
+                speak(lastAnswer.speech || lastAnswer.summary)
+              } else {
+                showPoseidonToast('info', 'No answer summary to read aloud yet.')
+              }
+              return
+            case 'stop':
+              stopSpeaking()
+              return
+            case 'new_chat':
+              stopSpeaking()
+              startNewChat()
+              return
+            case 'help':
+              setVoiceHelpOpen(true)
+              return
+            default:
+              break
+          }
+        }
+
+        const spokenText = (payload.text || '').trim()
+        if (!spokenText) {
+          // Silence or accidental tap: do nothing
+          return
+        }
+
+        // Put spoken question into the input box so user can review/edit before tapping Send
+        setInput(spokenText)
+        window.requestAnimationFrame(() => inputRef.current?.focus())
+      } catch {
+        // Error toast already handled by UseTranscribeMutation
+      }
+    },
+    [
+      createBriefingMutationAsync,
+      dispatchMapCommand,
+      lastAnswer,
+      openBriefing,
+      setActiveTab,
+      setVoiceHelpOpen,
+      startNewChat,
+      transcribeMutationAsync,
+      triggerLoadMore,
+    ],
+  )
+
+  const voice = useTapToSpeak({
+    onAudioReady: handleVoiceAudio,
+  })
 
   // Start collapsed into icon rail on narrow screens
   useEffect(() => {
@@ -76,6 +199,9 @@ export function WorkspacePage() {
       })
       if (res?.data) {
         resolveTurnSuccess(sessionId, turnId, res.data)
+        if (readAloud && (res.data.speech || res.data.summary)) {
+          speak(res.data.speech || res.data.summary)
+        }
       } else {
         resolveTurnError(sessionId, turnId, 'No answer data was returned by the server.')
       }
@@ -333,7 +459,41 @@ export function WorkspacePage() {
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (readAloud) stopSpeaking()
+                toggleReadAloud()
+              }}
+              title={readAloud ? 'Read answers aloud: On' : 'Read answers aloud: Off'}
+              aria-label={readAloud ? 'Disable read answers aloud' : 'Enable read answers aloud'}
+              aria-pressed={readAloud}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-semibold transition-colors sm:px-3 ${
+                readAloud
+                  ? 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)]'
+                  : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] hover:bg-[var(--blue-50)]'
+              }`}
+            >
+              <Icon
+                icon={readAloud ? ICONS.volume2 : ICONS.volumeX}
+                width={14}
+                height={14}
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">Read aloud</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setVoiceHelpOpen(true)}
+              title="Voice commands"
+              aria-label="Show voice commands"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-50)]"
+            >
+              <Icon icon={ICONS.info} width={15} height={15} aria-hidden="true" />
+            </button>
+
             <button
               type="button"
               onClick={handleStartNewChat}
@@ -360,19 +520,52 @@ export function WorkspacePage() {
               {/* Centered ChatGPT-Style Pill Composer */}
               <form
                 onSubmit={handleFormSubmit}
-                className="mt-5 flex items-center gap-2 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)] sm:mt-7 sm:p-2 sm:pl-5"
+                className="mt-5 flex items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)] sm:mt-7 sm:gap-2 sm:p-2 sm:pl-5"
               >
                 <input
+                  ref={inputRef}
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask Poseidon about ships, ports, or coastal activity…"
+                  placeholder={
+                    voice.isRecording
+                      ? `Listening… (${voice.elapsedSeconds}s / ${voice.maxSeconds}s) Tap stop when done`
+                      : transcribeIsPending
+                        ? 'Transcribing voice note…'
+                        : 'Ask Poseidon about ships, ports, or coastal activity…'
+                  }
                   aria-label="Ask Poseidon a question"
                   className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none"
                 />
                 <button
+                  type="button"
+                  onClick={voice.toggle}
+                  disabled={transcribeIsPending}
+                  title={
+                    voice.isRecording
+                      ? `Stop recording (${voice.elapsedSeconds}s)`
+                      : 'Speak a question or voice command'
+                  }
+                  aria-label={voice.isRecording ? 'Stop voice recording' : 'Start voice recording'}
+                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 ${
+                    voice.isRecording
+                      ? 'animate-pulse bg-[var(--danger)] px-3 text-[12px] font-bold text-[var(--white)]'
+                      : 'w-9 border border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] hover:bg-[var(--blue-100)] sm:w-10'
+                  }`}
+                >
+                  <Icon
+                    icon={voice.isRecording ? ICONS.square : ICONS.mic}
+                    width={voice.isRecording ? 13 : 17}
+                    height={voice.isRecording ? 13 : 17}
+                    aria-hidden="true"
+                  />
+                  {voice.isRecording && (
+                    <span className="font-mono tabular-nums">{voice.elapsedSeconds}s</span>
+                  )}
+                </button>
+                <button
                   type="submit"
-                  disabled={!input.trim() || askIsPending}
+                  disabled={!input.trim() || askIsPending || voice.isRecording}
                   aria-label="Send question"
                   className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
                 >
@@ -466,19 +659,52 @@ export function WorkspacePage() {
             <div className="shrink-0 border-t border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3">
               <form
                 onSubmit={handleFormSubmit}
-                className="mx-auto flex max-w-4xl items-center gap-2 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)] sm:pl-5"
+                className="mx-auto flex max-w-4xl items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 pl-4 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)] sm:gap-2 sm:pl-5"
               >
                 <input
+                  ref={inputRef}
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask a follow-up question…"
+                  placeholder={
+                    voice.isRecording
+                      ? `Listening… (${voice.elapsedSeconds}s / ${voice.maxSeconds}s) Tap stop when done`
+                      : transcribeIsPending
+                        ? 'Transcribing voice note…'
+                        : 'Ask a follow-up question or say a command…'
+                  }
                   aria-label="Ask a follow-up question"
                   className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none sm:text-[14px]"
                 />
                 <button
+                  type="button"
+                  onClick={voice.toggle}
+                  disabled={transcribeIsPending}
+                  title={
+                    voice.isRecording
+                      ? `Stop recording (${voice.elapsedSeconds}s)`
+                      : 'Speak a question or voice command'
+                  }
+                  aria-label={voice.isRecording ? 'Stop voice recording' : 'Start voice recording'}
+                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                    voice.isRecording
+                      ? 'animate-pulse bg-[var(--danger)] px-3 text-[12px] font-bold text-[var(--white)]'
+                      : 'w-9 border border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
+                  }`}
+                >
+                  <Icon
+                    icon={voice.isRecording ? ICONS.square : ICONS.mic}
+                    width={voice.isRecording ? 12 : 16}
+                    height={voice.isRecording ? 12 : 16}
+                    aria-hidden="true"
+                  />
+                  {voice.isRecording && (
+                    <span className="font-mono tabular-nums">{voice.elapsedSeconds}s</span>
+                  )}
+                </button>
+                <button
                   type="submit"
-                  disabled={!input.trim() || askIsPending}
+                  disabled={!input.trim() || askIsPending || voice.isRecording}
                   aria-label="Send follow-up question"
                   className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] transition-colors hover:bg-[var(--navy-700)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -494,6 +720,7 @@ export function WorkspacePage() {
       </div>
 
       <BriefingModal />
+      <VoiceHelpModal />
     </div>
   )
 }
