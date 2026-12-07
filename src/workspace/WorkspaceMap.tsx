@@ -224,11 +224,19 @@ export function WorkspaceMap({
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [mapReadyTick, setMapReadyTick] = useState(0)
 
-  // Vessel Replay state (10-second animated journey playback + video export)
+  // Vessel Replay state (10-second animated journey playback + video export + draggable HUD)
   const [replayOpen, setReplayOpen] = useState(false)
   const [replayPlaying, setReplayPlaying] = useState(false)
   const [replayProgress, setReplayProgress] = useState(0)
   const [exportProgress, setExportProgress] = useState<number | null>(null)
+  const [hudOffset, setHudOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+  const hudDragRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    origX: number
+    origY: number
+  } | null>(null)
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -388,8 +396,48 @@ export function WorkspaceMap({
     setReplayPlaying(false)
     setReplayOpen(false)
     setReplayProgress(0)
+    setHudOffset({ x: 0, y: 0 })
     replayProgressRef.current = 0
     replayLayerRef.current?.clearLayers()
+  }, [])
+
+  const handleHudPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest('button, input, a')) return
+      e.stopPropagation()
+      e.currentTarget.setPointerCapture(e.pointerId)
+      hudDragRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: hudOffset.x,
+        origY: hudOffset.y,
+      }
+    },
+    [hudOffset.x, hudOffset.y],
+  )
+
+  const handleHudPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = hudDragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+    e.stopPropagation()
+    setHudOffset({
+      x: drag.origX + (e.clientX - drag.startX),
+      y: drag.origY + (e.clientY - drag.startY),
+    })
+  }, [])
+
+  const handleHudPointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = hudDragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+    e.stopPropagation()
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      // Ignore if capture already released
+    }
+    hudDragRef.current = null
   }, [])
 
   const startReplay = useCallback(() => {
@@ -1277,8 +1325,31 @@ export function WorkspaceMap({
                 `Vessel ${selectedVessel?.mmsi || selectedEvent.vesselIds[0]?.slice(0, 8) || 'Unknown'}`
 
               return (
-                <div className="absolute inset-x-2.5 bottom-2.5 z-20 rounded-[12px] border border-[var(--white)]/15 bg-[var(--navy-900)]/94 p-3 text-[var(--white)] shadow-[var(--shadow-float)] backdrop-blur-md sm:inset-x-3.5 sm:bottom-3.5 sm:p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                <div
+                  onPointerDown={handleHudPointerDown}
+                  onPointerMove={handleHudPointerMove}
+                  onPointerUp={handleHudPointerUp}
+                  onPointerCancel={handleHudPointerUp}
+                  style={{
+                    transform: `translate3d(${hudOffset.x}px, ${hudOffset.y}px, 0)`,
+                  }}
+                  title="Drag to move replay card"
+                  className="absolute bottom-2.5 left-2.5 right-2.5 z-20 max-w-[540px] cursor-grab select-none touch-none rounded-[12px] border border-[var(--white)]/15 bg-[var(--navy-900)]/94 p-3 pt-2 text-[var(--white)] shadow-[var(--shadow-float)] backdrop-blur-md active:cursor-grabbing sm:bottom-3.5 sm:left-3.5 sm:right-auto sm:w-[min(520px,calc(100%-28px))] sm:p-3.5 sm:pt-2.5"
+                >
+                  {/* Drag grip handle + pinned top-right close button */}
+                  <div className="mb-2 flex justify-center" aria-hidden="true">
+                    <span className="h-1 w-9 rounded-full bg-[var(--white)]/25" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeReplay}
+                    aria-label="Close vessel replay"
+                    className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--white)]/20 text-[var(--blue-100)] transition-colors hover:bg-[var(--white)]/15 hover:text-[var(--white)]"
+                  >
+                    <Icon icon={ICONS.x} width={14} height={14} aria-hidden="true" />
+                  </button>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
                     <div className="flex min-w-0 items-center gap-2">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] ${
@@ -1328,14 +1399,6 @@ export function WorkspaceMap({
                         <span>
                           {exportProgress !== null ? `Exporting ${exportProgress}%` : 'Download video'}
                         </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={closeReplay}
-                        aria-label="Close vessel replay"
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--white)]/20 text-[var(--blue-100)] hover:bg-[var(--white)]/10 hover:text-[var(--white)]"
-                      >
-                        <Icon icon={ICONS.x} width={14} height={14} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
