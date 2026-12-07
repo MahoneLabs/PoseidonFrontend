@@ -470,15 +470,17 @@ export function WorkspacePage() {
       {/* MAIN CHAT AREA (shifts cleanly beside the rail/sidebar) */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--blue-200)] bg-[var(--white)] px-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <span
-              className={`truncate text-[15px] font-bold text-[var(--navy-900)] ${
-                lastAnswer ? 'hidden sm:inline' : ''
-              }`}
-            >
-              Poseidon
-            </span>
+        <header
+          className={`flex h-14 shrink-0 items-center border-b border-[var(--blue-200)] bg-[var(--white)] px-3 sm:justify-between sm:px-4 ${
+            lastAnswer ? 'justify-center' : 'justify-between'
+          }`}
+        >
+          <div
+            className={`min-w-0 items-center gap-2 ${
+              lastAnswer ? 'hidden sm:flex' : 'flex'
+            }`}
+          >
+            <span className="truncate text-[15px] font-bold text-[var(--navy-900)]">Poseidon</span>
             <span className="hidden rounded-full bg-[var(--blue-100)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--navy-700)] sm:inline-flex">
               Nigerian Waters
             </span>
@@ -567,8 +569,8 @@ export function WorkspacePage() {
               {/* Centered ChatGPT-Style Pill Composer */}
               <form
                 onSubmit={handleFormSubmit}
-                className={`mt-5 flex items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)] sm:mt-7 sm:gap-2 sm:p-2 ${
-                  voice.isRecording ? '' : 'pl-4 sm:pl-5'
+                className={`mt-5 flex items-center gap-1 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 shadow-[var(--shadow-float)] focus-within:border-[var(--blue-500)] sm:mt-7 sm:gap-2 sm:p-2 ${
+                  voice.isRecording ? '' : 'pl-3 sm:pl-5'
                 }`}
               >
                 {voice.isRecording ? (
@@ -590,7 +592,7 @@ export function WorkspacePage() {
                           : 'Ask Poseidon about ships, ports, or coastal activity…'
                       }
                       aria-label="Ask Poseidon a question"
-                      className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--ink-900)] placeholder:text-[10.5px] placeholder:tracking-[-0.01em] placeholder:text-[var(--ink-500)] focus:outline-none sm:text-[15px] sm:placeholder:text-[15px] sm:placeholder:tracking-normal"
                     />
                     <button
                       type="button"
@@ -700,8 +702,8 @@ export function WorkspacePage() {
             <div className="shrink-0 border-t border-[var(--blue-200)] bg-[var(--blue-50)] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3">
               <form
                 onSubmit={handleFormSubmit}
-                className={`mx-auto flex max-w-4xl items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)] sm:gap-2 ${
-                  voice.isRecording ? '' : 'pl-4 sm:pl-5'
+                className={`mx-auto flex max-w-4xl items-center gap-1 rounded-full border border-[var(--blue-200)] bg-[var(--white)] p-1.5 shadow-[var(--shadow-card)] focus-within:border-[var(--blue-500)] sm:gap-2 ${
+                  voice.isRecording ? '' : 'pl-3 sm:pl-5'
                 }`}
               >
                 {voice.isRecording ? (
@@ -723,7 +725,7 @@ export function WorkspacePage() {
                           : 'Ask a follow-up question or say a command…'
                       }
                       aria-label="Ask a follow-up question"
-                      className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:outline-none sm:text-[14px]"
+                      className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--ink-900)] placeholder:text-[11px] placeholder:tracking-[-0.01em] placeholder:text-[var(--ink-500)] focus:outline-none sm:text-[14px] sm:placeholder:text-[14px] sm:placeholder:tracking-normal"
                     />
                     <button
                       type="button"
