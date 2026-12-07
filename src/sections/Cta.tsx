@@ -17,7 +17,7 @@ export function Cta() {
     <section
       id="cta"
       aria-labelledby="cta-heading"
-      className="relative overflow-hidden bg-[var(--navy-900)] py-24 sm:py-32 text-[var(--white)]"
+      className="relative overflow-hidden bg-[var(--navy-900)] py-16 text-[var(--white)] sm:py-24 lg:py-32"
     >
       {/* Live animated twilight ocean wave shader + static fallback */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -46,16 +46,16 @@ export function Cta() {
         <p className="section-label text-[var(--blue-300)]">Ready to explore</p>
         <h2
           id="cta-heading"
-          className="mt-3 text-[34px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--white)] sm:text-[48px]"
+          className="mt-3 text-[30px] font-extrabold leading-[1.1] tracking-[-0.025em] text-[var(--white)] sm:text-[48px] sm:leading-[1.08]"
         >
           See which vessels matter, and why.
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-[var(--blue-100)]">
+        <p className="mx-auto mt-3.5 max-w-xl text-[15px] leading-relaxed text-[var(--blue-100)] sm:mt-4 sm:text-[16px]">
           Open the Poseidon workspace to ask or speak questions about Nigerian waters, inspect
           vessel tracks on the map, and generate cited briefings in plain English.
         </p>
 
-        <div className="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+        <div className="mx-auto mt-7 flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:mt-8 sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
           <MagneticButton className="w-full sm:w-auto">
             <button
               type="button"

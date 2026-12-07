@@ -38,19 +38,19 @@ export function Problem() {
     <section
       id="problem"
       aria-label="Key maritime figures"
-      className="border-b border-[var(--blue-200)] bg-[var(--white)] py-14 sm:py-16"
+      className="border-b border-[var(--blue-200)] bg-[var(--white)] py-10 sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {STATS.map((stat) => (
             <li
               key={stat.id}
-              className="rounded-[16px] border border-[var(--blue-200)] bg-[var(--blue-50)]/60 p-5"
+              className="rounded-[16px] border border-[var(--blue-200)] bg-[var(--blue-50)]/60 p-4 sm:p-5"
             >
-              <div className="text-[28px] font-extrabold tracking-[-0.02em] text-[var(--navy-700)] sm:text-[30px]">
+              <div className="text-[24px] font-extrabold tracking-[-0.02em] text-[var(--navy-700)] sm:text-[30px]">
                 {stat.value}
               </div>
-              <p className="mt-2 text-[14px] leading-relaxed text-[var(--ink-600)]">
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--ink-600)] sm:mt-2 sm:text-[14px]">
                 {stat.caption}
               </p>
             </li>

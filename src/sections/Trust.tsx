@@ -56,7 +56,7 @@ export function Trust() {
     <section
       id="trust"
       aria-labelledby="trust-heading"
-      className="relative z-10 border-y border-[var(--blue-200)] bg-[var(--white)] py-24 sm:py-32"
+      className="relative z-10 border-y border-[var(--blue-200)] bg-[var(--white)] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -69,30 +69,33 @@ export function Trust() {
           </p>
           <h2
             id="trust-heading"
-            className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
+            className="mt-2.5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
           >
             Every fact links back to{' '}
             <span className="text-[var(--blue-600)]">its ship record.</span>
           </h2>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 items-start gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-12">
           {/* Left: Interactive Briefing Excerpt + Linked Evidence Table */}
-          <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-4 sm:space-y-5 lg:col-span-7">
             <div className="overflow-hidden rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between bg-[var(--navy-900)] px-5 py-3.5 text-[var(--white)]">
-                <div>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--blue-300)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--navy-900)] px-4 py-3 text-[var(--white)] sm:px-5 sm:py-3.5">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--blue-300)] sm:text-[12px]">
                     Briefing Excerpt
                   </p>
-                  <p className="text-[15px] font-bold">
+                  <p className="text-[14px] font-bold sm:text-[15px]">
                     Nigerian Waters Summary (Oct 2026 UTC)
                   </p>
                 </div>
-                <span className="font-mono text-[12px] text-[var(--blue-300)]">Hover a tag</span>
+                <span className="shrink-0 font-mono text-[11px] text-[var(--blue-300)] sm:text-[12px]">
+                  <span className="sm:hidden">Tap a tag</span>
+                  <span className="hidden sm:inline">Hover a tag</span>
+                </span>
               </div>
 
-              <div className="space-y-3.5 p-5 text-[14px] leading-relaxed text-[var(--ink-900)]">
+              <div className="space-y-3 p-4 text-[13.5px] leading-relaxed text-[var(--ink-900)] sm:space-y-3.5 sm:p-5 sm:text-[14px]">
                 <p>
                   <strong>Verified facts:</strong> MV LAGOS TRADER turned off its ship tracker for 14 hours starting 63 nautical miles offshore on 14 October 2026 UTC
                   <CitationChip
@@ -123,8 +126,46 @@ export function Trust() {
               </div>
             </div>
 
-            {/* Linked Backing Table */}
-            <div className="overflow-hidden rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)]">
+            {/* Linked Backing Records (Mobile Cards) */}
+            <div className="space-y-2 sm:hidden">
+              {TRUST_ROWS.map((row) => {
+                const highlighted = activeRowId === row.id
+                return (
+                  <button
+                    key={row.id}
+                    type="button"
+                    onClick={() => setActiveRowId(row.id)}
+                    className={`w-full rounded-[12px] border p-3.5 text-left transition-colors ${
+                      highlighted
+                        ? 'border-[var(--blue-500)] bg-[var(--blue-100)]/80 shadow-xs'
+                        : 'border-[var(--blue-200)] bg-[var(--white)] hover:bg-[var(--blue-50)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11.5px] font-bold text-[var(--navy-700)]">
+                        {row.id}
+                      </span>
+                      <ForReviewChip />
+                    </div>
+                    <p className="mt-1 text-[14px] font-bold text-[var(--ink-900)]">
+                      {row.vessel}{' '}
+                      <span className="font-mono text-[11.5px] font-normal text-[var(--ink-500)]">
+                        · {row.mmsi}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-[12.5px] text-[var(--ink-600)]">
+                      {row.event} &middot; {row.location}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-[var(--ink-500)] tabular-nums">
+                      {row.timeUtc}
+                    </p>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Linked Backing Table (sm+) */}
+            <div className="hidden overflow-hidden rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)] sm:block">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-left text-[13px] tabular-nums">
                   <caption className="sr-only">

@@ -124,10 +124,10 @@ export function Detection() {
       id="detection"
       ref={sectionRef}
       aria-labelledby="detection-heading"
-      className="border-b border-[var(--blue-200)] bg-[var(--blue-50)] py-24 sm:py-32"
+      className="border-b border-[var(--blue-200)] bg-[var(--blue-50)] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 text-[13px] font-bold text-[var(--blue-600)]">
               <span
@@ -138,7 +138,7 @@ export function Detection() {
             </p>
             <h2
               id="detection-heading"
-              className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
+              className="mt-2.5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
             >
               Four published{' '}
               <span className="text-[var(--blue-600)]">detection rules.</span>
@@ -149,13 +149,13 @@ export function Detection() {
           </p>
         </div>
 
-        <ul className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {PRIMARY_DETECTION_TYPES.map((type) => {
             const spec = EVENT_STYLES[type]
             return (
               <li
                 key={type}
-                className="detection-card flex flex-col justify-between rounded-[16px] border border-[var(--blue-200)] bg-[var(--white)] p-5 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--blue-500)] hover:shadow-[var(--shadow-float)]"
+                className="detection-card flex flex-col justify-between rounded-[16px] border border-[var(--blue-200)] bg-[var(--white)] p-4 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--blue-500)] hover:shadow-[var(--shadow-float)] sm:p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

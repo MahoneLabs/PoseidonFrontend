@@ -79,7 +79,7 @@ export function WorkflowJourney() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-labelledby="journey-heading"
-      className="relative overflow-hidden border-b border-[var(--blue-200)] bg-[var(--white)] pt-24 pb-8"
+      className="relative overflow-hidden border-b border-[var(--blue-200)] bg-[var(--white)] pt-16 pb-6 sm:pt-24 sm:pb-8"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -92,7 +92,7 @@ export function WorkflowJourney() {
           </p>
           <h2
             id="journey-heading"
-            className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
+            className="mt-2.5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
           >
             From ship movement to{' '}
             <span className="text-[var(--blue-600)]">verified briefing.</span>
@@ -100,7 +100,7 @@ export function WorkflowJourney() {
         </div>
 
         {/* Drova-style left timeline + right dark detail card */}
-        <div className="mt-12 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 items-center gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-12">
           {/* Left: Interactive vertical stage list */}
           <ol className="relative space-y-2 lg:col-span-6" aria-label="Analysis lifecycle stages">
             {JOURNEY_STAGES.map((stage, idx) => {
@@ -116,13 +116,13 @@ export function WorkflowJourney() {
                       setActiveStage(idx)
                     }}
                     aria-current={isActive ? 'step' : undefined}
-                    className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-left transition-all duration-200 ${
+                    className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[14px] border px-3 py-2.5 text-left transition-all duration-200 sm:gap-3 sm:px-4 sm:py-3 ${
                       isActive
                         ? 'border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-card)]'
                         : 'border-transparent bg-transparent hover:bg-[var(--blue-50)]'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
                       <span
                         className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
                           isCompleted
@@ -140,7 +140,7 @@ export function WorkflowJourney() {
                         />
                       </span>
                       <span
-                        className={`truncate text-[14px] font-bold ${
+                        className={`truncate text-[13.5px] font-bold sm:text-[14px] ${
                           isActive || isCompleted
                             ? 'text-[var(--navy-900)]'
                             : 'text-[var(--ink-500)]'
@@ -150,7 +150,7 @@ export function WorkflowJourney() {
                       </span>
                     </div>
 
-                    <span className="shrink-0 font-mono text-[11px] font-bold tracking-[0.08em] text-[var(--ink-500)]">
+                    <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.08em] text-[var(--ink-500)] sm:text-[11px]">
                       {stage.role}
                     </span>
                   </button>

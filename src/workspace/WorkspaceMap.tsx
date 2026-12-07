@@ -1334,25 +1334,26 @@ export function WorkspaceMap({
                     transform: `translate3d(${hudOffset.x}px, ${hudOffset.y}px, 0)`,
                   }}
                   title="Drag to move replay card"
-                  className="absolute bottom-2.5 left-2.5 right-2.5 z-20 max-w-[540px] cursor-grab select-none touch-none rounded-[12px] border border-[var(--white)]/15 bg-[var(--navy-900)]/94 p-3 pt-2 text-[var(--white)] shadow-[var(--shadow-float)] backdrop-blur-md active:cursor-grabbing sm:bottom-3.5 sm:left-3.5 sm:right-auto sm:w-[min(520px,calc(100%-28px))] sm:p-3.5 sm:pt-2.5"
+                  className="absolute bottom-2 left-2 right-2 z-20 max-w-[540px] cursor-grab select-none touch-none rounded-[12px] border border-[var(--white)]/15 bg-[var(--navy-900)]/94 p-2.5 pt-1.5 text-[var(--white)] shadow-[var(--shadow-float)] backdrop-blur-md active:cursor-grabbing sm:bottom-3.5 sm:left-3.5 sm:right-auto sm:w-[min(520px,calc(100%-28px))] sm:p-3.5 sm:pt-2.5"
                 >
                   {/* Drag grip handle + pinned top-right close button */}
-                  <div className="mb-2 flex justify-center" aria-hidden="true">
-                    <span className="h-1 w-9 rounded-full bg-[var(--white)]/25" />
+                  <div className="mb-1.5 flex justify-center sm:mb-2" aria-hidden="true">
+                    <span className="h-1 w-8 rounded-full bg-[var(--white)]/25 sm:w-9" />
                   </div>
                   <button
                     type="button"
                     onClick={closeReplay}
                     aria-label="Close vessel replay"
-                    className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--white)]/20 text-[var(--blue-100)] transition-colors hover:bg-[var(--white)]/15 hover:text-[var(--white)]"
+                    className="absolute right-2 top-2 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[var(--white)]/20 text-[var(--blue-100)] transition-colors hover:bg-[var(--white)]/15 hover:text-[var(--white)] sm:right-2.5 sm:top-2.5 sm:h-7 sm:w-7"
                   >
-                    <Icon icon={ICONS.x} width={14} height={14} aria-hidden="true" />
+                    <Icon icon={ICONS.x} width={12} height={12} aria-hidden="true" />
                   </button>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
-                    <div className="flex min-w-0 items-center gap-2">
+                  {/* Row 1: Status pill + Vessel name + Live clock */}
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pr-7 sm:pr-8">
+                    <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] ${
+                        className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.05em] sm:gap-1.5 sm:px-2.5 sm:text-[10.5px] ${
                           isDarkPhase
                             ? 'bg-[var(--event-ais-gap)] text-[var(--navy-900)]'
                             : isReappeared
@@ -1361,27 +1362,27 @@ export function WorkspaceMap({
                         }`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full bg-current ${
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full bg-current ${
                             isDarkPhase && replayPlaying ? 'animate-ping' : ''
                           }`}
                         />
                         {isDarkPhase
                           ? replayGeometry.type === 'ais_gap'
-                            ? 'No signal · Dark'
-                            : 'Flagged activity'
+                            ? 'No signal'
+                            : 'Flagged'
                           : isReappeared
                             ? replayGeometry.type === 'ais_gap'
                               ? 'Reappeared'
-                              : 'Replay complete'
+                              : 'Complete'
                             : 'AIS active'}
                       </span>
-                      <span className="truncate text-[12.5px] font-bold text-[var(--white)]">
+                      <span className="truncate text-[11.5px] font-bold text-[var(--white)] sm:text-[12.5px]">
                         {vesselLabel}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[15px] font-extrabold text-[var(--event-ais-gap)] tabular-nums sm:text-[17px]">
+                    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                      <span className="font-mono text-[13px] font-extrabold text-[var(--event-ais-gap)] tabular-nums sm:text-[17px]">
                         {elapsedDarkHours.toFixed(1)} h
                       </span>
                       <span className="hidden font-mono text-[11px] text-[var(--blue-300)] tabular-nums sm:inline">
@@ -1393,18 +1394,21 @@ export function WorkspaceMap({
                         disabled={exportProgress !== null}
                         title="Download HD replay video"
                         aria-label="Download vessel replay video"
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--white)]/25 bg-[var(--white)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--white)]/20 disabled:cursor-wait disabled:opacity-70"
+                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-[var(--white)]/25 bg-[var(--white)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--white)]/20 disabled:cursor-wait disabled:opacity-70 sm:px-2.5 sm:py-1 sm:text-[11px]"
                       >
-                        <Icon icon={ICONS.download} width={12} height={12} aria-hidden="true" />
-                        <span>
+                        <Icon icon={ICONS.download} width={11} height={11} aria-hidden="true" />
+                        <span className="sm:hidden">
+                          {exportProgress !== null ? `${exportProgress}%` : 'Video'}
+                        </span>
+                        <span className="hidden sm:inline">
                           {exportProgress !== null ? `Exporting ${exportProgress}%` : 'Download video'}
                         </span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Interactive timeline scrubber */}
-                  <div className="mt-2.5 flex items-center gap-2.5">
+                  {/* Row 2: Interactive timeline scrubber */}
+                  <div className="mt-2 flex items-center gap-2 sm:mt-2.5 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -1417,12 +1421,12 @@ export function WorkspaceMap({
                         }
                       }}
                       aria-label={replayPlaying ? 'Pause replay' : 'Play replay'}
-                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] hover:bg-[var(--blue-500)]"
+                      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] hover:bg-[var(--blue-500)] sm:h-7 sm:w-7"
                     >
                       <Icon
                         icon={replayPlaying ? ICONS.square : ICONS.play}
-                        width={replayPlaying ? 10 : 12}
-                        height={replayPlaying ? 10 : 12}
+                        width={replayPlaying ? 9 : 11}
+                        height={replayPlaying ? 9 : 11}
                         aria-hidden="true"
                       />
                     </button>
@@ -1447,19 +1451,19 @@ export function WorkspaceMap({
                     </span>
                   </div>
 
-                  {/* Pitch CTA row when vessel reappears */}
+                  {/* Row 3: Compact Pitch CTA row when vessel reappears */}
                   {isReappeared && (
-                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--white)]/12 pt-2.5 text-[11.5px]">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--white)]/12 pt-2 text-[10.5px] sm:mt-2.5 sm:gap-2 sm:pt-2.5 sm:text-[11.5px]">
                       <span className="text-[var(--blue-100)]">
                         {replayGeometry.type === 'ais_gap' && replayGeometry.gapNm !== null
-                          ? `Dark for ${replayGeometry.totalHours.toFixed(1)} h · Reappeared ${replayGeometry.gapNm.toFixed(1)} NM away`
-                          : `Flagged for ${replayGeometry.totalHours.toFixed(1)} h · Ready for analyst review`}
+                          ? `Dark ${replayGeometry.totalHours.toFixed(1)} h · ${replayGeometry.gapNm.toFixed(1)} NM away`
+                          : `Flagged ${replayGeometry.totalHours.toFixed(1)} h · For review`}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={startReplay}
-                          className="cursor-pointer rounded-full border border-[var(--white)]/25 px-3 py-1 text-[11px] font-semibold text-[var(--white)] hover:bg-[var(--white)]/10"
+                          className="cursor-pointer rounded-full border border-[var(--white)]/25 px-2.5 py-0.5 text-[10px] font-semibold text-[var(--white)] hover:bg-[var(--white)]/10 sm:px-3 sm:py-1 sm:text-[11px]"
                         >
                           Replay
                         </button>
@@ -1468,10 +1472,15 @@ export function WorkspaceMap({
                             type="button"
                             onClick={onGenerateBriefing}
                             disabled={briefingPending}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--blue-600)] px-3 py-1 text-[11px] font-semibold text-[var(--white)] hover:bg-[var(--blue-500)] disabled:opacity-60"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--blue-600)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--white)] hover:bg-[var(--blue-500)] disabled:opacity-60 sm:px-3 sm:py-1 sm:text-[11px]"
                           >
-                            <Icon icon={ICONS.fileText} width={12} height={12} aria-hidden="true" />
-                            {briefingPending ? 'Generating…' : 'Generate briefing'}
+                            <Icon icon={ICONS.fileText} width={11} height={11} aria-hidden="true" />
+                            <span className="sm:hidden">
+                              {briefingPending ? '…' : 'Briefing'}
+                            </span>
+                            <span className="hidden sm:inline">
+                              {briefingPending ? 'Generating…' : 'Generate briefing'}
+                            </span>
                           </button>
                         )}
                       </div>

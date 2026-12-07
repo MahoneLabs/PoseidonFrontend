@@ -80,7 +80,7 @@ export function Hero() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       aria-labelledby="hero-heading"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--navy-900)] pt-24 pb-16 sm:pt-28 sm:pb-20"
+      className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[var(--navy-900)] pt-24 pb-12 sm:pt-28 sm:pb-20"
     >
       {/* Full-bleed real cargo-ship ocean photograph + live WebGL wave animation shader */}
       <div
@@ -117,7 +117,7 @@ export function Hero() {
       >
         <h1
           id="hero-heading"
-          className="hero-reveal text-[38px] font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--white)] sm:text-[54px] lg:text-[68px]"
+          className="hero-reveal text-[34px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--white)] sm:text-[54px] sm:leading-[1.06] lg:text-[68px]"
         >
           Maritime intelligence
           <br />
@@ -125,12 +125,12 @@ export function Hero() {
           <span className="text-[var(--blue-300)]">ocean waters.</span>
         </h1>
 
-        <p className="hero-reveal mt-6 max-w-2xl text-[17px] leading-relaxed text-[var(--blue-100)]/90 sm:text-[19px]">
+        <p className="hero-reveal mt-4 max-w-2xl text-[15.5px] leading-relaxed text-[var(--blue-100)]/90 sm:mt-6 sm:text-[19px]">
           Global Fishing Watch sees the ships. Poseidon tells a Nigerian analyst which ones matter
           and why, with a linked map, traceable sources, and a cited briefing in plain English.
         </p>
 
-        <div className="hero-reveal mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+        <div className="hero-reveal mt-7 flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:mt-9 sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
           <MagneticButton className="w-full sm:w-auto">
             <button
               type="button"

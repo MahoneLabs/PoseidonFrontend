@@ -91,7 +91,7 @@ export function Audience() {
       id="audience"
       ref={sectionRef}
       aria-labelledby="audience-heading"
-      className="border-t border-[var(--blue-200)] bg-[var(--white)] py-24 sm:py-32"
+      className="border-t border-[var(--blue-200)] bg-[var(--white)] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -104,7 +104,7 @@ export function Audience() {
           </p>
           <h2
             id="audience-heading"
-            className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
+            className="mt-2.5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
           >
             Built for people who need{' '}
             <span className="text-[var(--blue-600)]">answers about ships at sea.</span>
@@ -112,29 +112,31 @@ export function Audience() {
         </div>
 
         {/* Real-world question examples */}
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-3.5 sm:mt-10 sm:gap-4 md:grid-cols-2">
           {USER_EXAMPLES.map((ex) => (
             <div
               key={ex.role}
-              className="audience-card rounded-[16px] border border-[var(--blue-200)] bg-[var(--blue-50)] p-5"
+              className="audience-card rounded-[16px] border border-[var(--blue-200)] bg-[var(--blue-50)] p-4 sm:p-5"
             >
-              <span className="inline-flex rounded-full bg-[var(--white)] px-3 py-1 text-[12px] font-bold text-[var(--navy-700)] border border-[var(--blue-200)]">
+              <span className="inline-flex rounded-full border border-[var(--blue-200)] bg-[var(--white)] px-3 py-1 text-[11.5px] font-bold text-[var(--navy-700)] sm:text-[12px]">
                 {ex.role}
               </span>
-              <p className="mt-3 text-[16px] font-bold leading-snug text-[var(--navy-900)]">
+              <p className="mt-2.5 text-[15px] font-bold leading-snug text-[var(--navy-900)] sm:mt-3 sm:text-[16px]">
                 {ex.question}
               </p>
-              <p className="mt-2 text-[14px] text-[var(--ink-600)]">{ex.outcome}</p>
+              <p className="mt-1.5 text-[13.5px] text-[var(--ink-600)] sm:mt-2 sm:text-[14px]">
+                {ex.outcome}
+              </p>
             </div>
           ))}
         </div>
 
-        {/* 5 Role Cards */}
-        <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Role Cards */}
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {ROLES.map((item) => (
             <li
               key={item.role}
-              className="audience-card flex flex-col justify-between rounded-[16px] border border-[var(--blue-200)] bg-[var(--white)] p-6 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--blue-500)] hover:shadow-[var(--shadow-float)]"
+              className="audience-card flex flex-col justify-between rounded-[16px] border border-[var(--blue-200)] bg-[var(--white)] p-5 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--blue-500)] hover:shadow-[var(--shadow-float)] sm:p-6"
             >
               <div>
                 <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--blue-200)] bg-[var(--blue-100)] text-[var(--navy-700)]">

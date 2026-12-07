@@ -94,7 +94,7 @@ function WithoutPoseidonPhone({
         className="absolute left-1/2 top-1.5 z-20 h-5 w-24 -translate-x-1/2 rounded-full bg-[var(--ink-900)]"
       />
 
-      <div className="relative flex h-[560px] flex-col overflow-hidden rounded-[2rem] bg-[var(--blue-50)] text-[var(--ink-900)]">
+      <div className="relative flex h-[500px] flex-col overflow-hidden rounded-[2rem] bg-[var(--blue-50)] text-[var(--ink-900)] sm:h-[560px]">
         {/* Chat header */}
         <div className="flex items-center gap-2.5 border-b border-[var(--blue-200)] bg-[var(--white)] px-3 pb-2.5 pt-9">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--blue-100)] text-[var(--ink-600)]">
@@ -178,7 +178,7 @@ function WithPoseidonPhone({ completedSteps }: { completedSteps: number }) {
         className="absolute left-1/2 top-1.5 z-20 h-5 w-24 -translate-x-1/2 rounded-full bg-[var(--navy-900)]"
       />
 
-      <div className="relative flex h-[560px] flex-col overflow-hidden rounded-[2rem] bg-[var(--blue-50)] text-[var(--navy-900)]">
+      <div className="relative flex h-[500px] flex-col overflow-hidden rounded-[2rem] bg-[var(--blue-50)] text-[var(--navy-900)] sm:h-[560px]">
         {/* Deep navy app header */}
         <div className="bg-[var(--navy-900)] px-4 pb-4 pt-9 text-[var(--white)]">
           <div className="flex items-center gap-2.5">
@@ -315,7 +315,7 @@ export function WhyPoseidon() {
     <section
       id="why-poseidon"
       aria-labelledby="why-poseidon-heading"
-      className="bg-[var(--white)] py-24 sm:py-32"
+      className="bg-[var(--white)] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Centered Header */}
@@ -329,7 +329,7 @@ export function WhyPoseidon() {
           </p>
           <h2
             id="why-poseidon-heading"
-            className="mt-3 text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[46px]"
+            className="mt-2.5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:mt-3 sm:text-[46px] sm:leading-[1.1]"
           >
             Maritime teams deserve
             <br />
@@ -427,9 +427,9 @@ export function WhyPoseidon() {
                     unreadCount={unreadCount}
                   />
                 </div>
-                <p className="mt-8 flex items-center justify-center gap-2 text-[13px] font-semibold text-[var(--danger)]">
+                <p className="mt-6 flex items-center justify-center gap-2 px-2 text-center text-[12.5px] font-semibold text-[var(--danger)] sm:mt-8 sm:text-[13px]">
                   <span
-                    className="grid h-5 w-5 place-items-center rounded-full bg-[var(--danger)]/15"
+                    className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--danger)]/15"
                     aria-hidden="true"
                   >
                     <Icon icon={ICONS.x} width={12} height={12} />
@@ -442,9 +442,9 @@ export function WhyPoseidon() {
                 <div className="rotate-2">
                   <WithPoseidonPhone completedSteps={completedSteps} />
                 </div>
-                <p className="mt-8 flex items-center justify-center gap-2 text-[13px] font-semibold text-[var(--success)]">
+                <p className="mt-6 flex items-center justify-center gap-2 px-2 text-center text-[12.5px] font-semibold text-[var(--success)] sm:mt-8 sm:text-[13px]">
                   <span
-                    className="grid h-5 w-5 place-items-center rounded-full bg-[var(--success)] text-[var(--white)]"
+                    className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--success)] text-[var(--white)]"
                     aria-hidden="true"
                   >
                     <Icon icon={ICONS.check} width={12} height={12} />

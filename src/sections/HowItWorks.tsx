@@ -82,7 +82,7 @@ export function HowItWorks() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-labelledby="how-it-works-heading"
-      className="relative overflow-hidden bg-[var(--navy-900)] py-24 sm:py-32 text-[var(--white)]"
+      className="relative overflow-hidden bg-[var(--navy-900)] py-16 text-[var(--white)] sm:py-24 lg:py-32"
     >
       {/* Three.js 3D undulating particle-wave ocean background */}
       <Suspense fallback={null}>
@@ -100,21 +100,21 @@ export function HowItWorks() {
           </p>
           <h2
             id="how-it-works-heading"
-            className="mt-2.5 text-[34px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--white)] sm:text-[48px]"
+            className="mt-2.5 text-[30px] font-extrabold leading-[1.1] tracking-[-0.025em] text-[var(--white)] sm:text-[48px] sm:leading-[1.08]"
           >
             See Poseidon{' '}
             <span className="text-[var(--blue-300)]">in action.</span>
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[var(--blue-100)]/80 sm:text-[16px]">
+          <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--blue-100)]/80 sm:text-[16px]">
             This is the workspace that turns ship tracking data into clear maps, transparent sources, and ready-to-share briefings.
           </p>
         </div>
 
-        {/* Drova-style pill tab bar (crisp white active pill on dark navy) */}
+        {/* Drova-style pill tab bar (2x2 balanced grid on mobile, inline pills on sm+) */}
         <div
           role="tablist"
           aria-label="Poseidon workflow stages"
-          className="mx-auto mt-8 flex flex-wrap items-center justify-center gap-2"
+          className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2 sm:mt-8 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center"
         >
           {TABS.map((tab, idx) => {
             const active = activeIndex === idx
@@ -128,7 +128,7 @@ export function HowItWorks() {
                   setPaused(true)
                   setActiveIndex(idx)
                 }}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
+                className={`cursor-pointer whitespace-nowrap rounded-full border px-3 py-2 text-center text-[12px] font-semibold transition-all duration-200 sm:px-4 sm:text-[13px] ${
                   active
                     ? 'border-[var(--white)] bg-[var(--white)] text-[var(--navy-900)] shadow-[var(--shadow-float)]'
                     : 'border-[var(--white)]/18 bg-[var(--navy-900-glass)] text-[var(--blue-100)] backdrop-blur-md hover:border-[var(--white)]/40 hover:text-[var(--white)]'
@@ -141,11 +141,11 @@ export function HowItWorks() {
         </div>
 
         {/* Centered translucent callout box directly above browser frame */}
-        <div className="mx-auto mt-5 max-w-xl rounded-[14px] border border-[var(--white)]/14 bg-[var(--navy-900-glass)] px-6 py-4 text-center backdrop-blur-md">
-          <p className="text-[16px] font-bold text-[var(--white)]">
+        <div className="mx-auto mt-4 max-w-xl rounded-[14px] border border-[var(--white)]/14 bg-[var(--navy-900-glass)] px-4 py-3.5 text-center backdrop-blur-md sm:mt-5 sm:px-6 sm:py-4">
+          <p className="text-[15px] font-bold text-[var(--white)] sm:text-[16px]">
             {currentTab.calloutTitle}
           </p>
-          <p className="mt-1 text-[13px] text-[var(--blue-100)]/80">
+          <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--blue-100)]/80 sm:text-[13px]">
             {currentTab.summary}
           </p>
         </div>

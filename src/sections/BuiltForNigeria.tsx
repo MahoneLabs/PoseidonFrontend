@@ -86,7 +86,7 @@ export function BuiltForNigeria() {
       id="nigeria"
       ref={sectionRef}
       aria-labelledby="nigeria-heading"
-      className="border-t border-[var(--blue-200)] bg-[var(--blue-50)] py-24 sm:py-32"
+      className="border-t border-[var(--blue-200)] bg-[var(--blue-50)] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Header */}
@@ -100,18 +100,18 @@ export function BuiltForNigeria() {
           </p>
           <h2
             id="nigeria-heading"
-            className="mt-2.5 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
+            className="mt-2.5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[var(--navy-900)] sm:text-[42px]"
           >
             Built for Nigerian{' '}
             <span className="text-[var(--blue-600)]">waters and ports.</span>
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[var(--ink-600)] sm:text-[16px]">
+          <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--ink-600)] sm:text-[16px]">
             Coverage across Nigeria&apos;s coastline, major ports, and offshore terminals, from Lagos and Lekki to Escravos, Bonny, and Calabar.
           </p>
         </div>
 
         {/* Main Bento Card: Photo + Interactive Port Explorer */}
-        <div className="nigeria-reveal mt-12 overflow-hidden rounded-[20px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-float)]">
+        <div className="nigeria-reveal mt-8 overflow-hidden rounded-[18px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-float)] sm:mt-12 sm:rounded-[20px]">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Dynamic Port Photo (changes smoothly when clicking any port pill) */}
             <div className="relative overflow-hidden bg-[var(--navy-900)] lg:col-span-7">
@@ -119,48 +119,48 @@ export function BuiltForNigeria() {
                 key={portObj.id}
                 src={PORT_IMAGES[portObj.id] ?? lekkiImg}
                 alt={`${portObj.name}: ${portObj.role}`}
-                className="animate-toast-enter h-[280px] w-full object-cover sm:h-[380px] lg:h-full"
+                className="animate-toast-enter h-[220px] w-full object-cover sm:h-[340px] lg:h-full"
               />
-              <div className="pointer-events-none absolute left-4 top-4 rounded-full border border-[var(--white)]/20 bg-[var(--navy-900-glass)] px-3 py-1 text-[12px] font-bold text-[var(--white)] backdrop-blur-md">
+              <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-[var(--white)]/20 bg-[var(--navy-900-glass)] px-3 py-1 text-[11.5px] font-bold text-[var(--white)] backdrop-blur-md sm:left-4 sm:top-4 sm:text-[12px]">
                 {portObj.name}
               </div>
             </div>
 
             {/* Right Interactive Port Panel */}
-            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+            <div className="flex flex-col justify-between p-4 sm:p-8 lg:col-span-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--ink-500)]">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ink-500)] sm:text-[12px]">
                     Active Hub
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--blue-100)] px-3 py-1 text-[12px] font-semibold text-[var(--navy-700)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--blue-100)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--navy-700)] sm:px-3 sm:py-1 sm:text-[12px]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
                     Monitored hub
                   </span>
                 </div>
 
                 {/* Selected Port Spotlight */}
-                <div className="mt-4 rounded-[14px] border border-[var(--blue-200)] bg-[var(--navy-900)] p-5 text-[var(--white)]">
+                <div className="mt-3.5 rounded-[14px] border border-[var(--blue-200)] bg-[var(--navy-900)] p-4 text-[var(--white)] sm:mt-4 sm:p-5">
                   <div className="flex items-center gap-2 text-[var(--blue-300)]">
-                    <Icon icon={ICONS.mapPin} width={16} height={16} aria-hidden="true" />
-                    <span className="font-mono text-[12px] tabular-nums">
+                    <Icon icon={ICONS.mapPin} width={15} height={15} aria-hidden="true" />
+                    <span className="font-mono text-[11.5px] tabular-nums sm:text-[12px]">
                       {portObj.lat.toFixed(2)}°N, {portObj.lon.toFixed(2)}°E
                     </span>
                   </div>
-                  <h3 className="mt-1.5 text-[22px] font-extrabold text-[var(--white)]">
+                  <h3 className="mt-1.5 text-[20px] font-extrabold text-[var(--white)] sm:text-[22px]">
                     {portObj.name}
                   </h3>
-                  <p className="mt-1 text-[14px] text-[var(--blue-100)]/85">
+                  <p className="mt-1 text-[13.5px] text-[var(--blue-100)]/85 sm:text-[14px]">
                     {portObj.role}
                   </p>
                 </div>
 
                 {/* 9 Nigerian Maritime Hubs Selector */}
-                <p className="mt-5 text-[12px] font-bold uppercase tracking-[0.1em] text-[var(--ink-500)]">
+                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ink-500)] sm:mt-5 sm:text-[12px]">
                   9 Nigerian ports &amp; terminals included
                 </p>
                 <div
-                  className="mt-2.5 flex flex-wrap gap-1.5"
+                  className="mt-2 flex flex-wrap gap-1.5 sm:mt-2.5"
                   role="group"
                   aria-label="Nigerian maritime ports and terminals covered"
                 >
@@ -169,7 +169,7 @@ export function BuiltForNigeria() {
                       key={place.id}
                       type="button"
                       onClick={() => setSelectedPort(place.id)}
-                      className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-all duration-150 ${
+                      className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-all duration-150 sm:px-3 sm:py-1.5 sm:text-[12px] ${
                         selectedPort === place.id
                           ? 'border-[var(--blue-600)] bg-[var(--blue-600)] text-[var(--white)]'
                           : 'border-[var(--blue-200)] bg-[var(--blue-50)] text-[var(--navy-700)] hover:bg-[var(--blue-100)]'
@@ -181,7 +181,7 @@ export function BuiltForNigeria() {
                 </div>
               </div>
 
-              <p className="mt-6 border-t border-[var(--blue-200)] pt-3.5 text-[12px] text-[var(--ink-500)]">
+              <p className="mt-5 border-t border-[var(--blue-200)] pt-3 text-[11.5px] text-[var(--ink-500)] sm:mt-6 sm:pt-3.5 sm:text-[12px]">
                 EEZ boundary is indicative, not a legal boundary.
               </p>
             </div>

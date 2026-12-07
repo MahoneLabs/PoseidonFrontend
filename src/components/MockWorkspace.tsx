@@ -211,7 +211,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
     <div
       onMouseEnter={() => setUserPinned(true)}
       onMouseLeave={() => setUserPinned(false)}
-      className="relative flex min-h-[500px] overflow-hidden bg-[var(--blue-50)] text-left text-[var(--ink-900)]"
+      className="relative flex min-h-[460px] overflow-hidden bg-[var(--blue-50)] text-left text-[var(--ink-900)] sm:min-h-[500px]"
     >
       {/* Left Real-App Navy Sidebar */}
       <aside className="hidden w-[200px] shrink-0 flex-col justify-between border-r border-[var(--white)]/12 bg-[var(--navy-900)] p-3 text-[var(--blue-100)] md:flex">
@@ -285,23 +285,28 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
       {/* Main Workspace Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Real-App Top Nav Bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--blue-200)] bg-[var(--white)] px-3.5 py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="text-[13.5px] font-bold text-[var(--navy-900)]">Poseidon</span>
-            <span className="rounded-full bg-[var(--blue-100)] px-2 py-0.5 text-[11px] font-semibold text-[var(--navy-700)]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] sm:hidden">
+              <LogoMark size={13} variant="blue" />
+            </span>
+            <span className="text-[13px] font-bold text-[var(--navy-900)] sm:text-[13.5px]">
+              Poseidon
+            </span>
+            <span className="truncate rounded-full bg-[var(--blue-100)] px-2 py-0.5 text-[10px] font-semibold text-[var(--navy-700)] sm:text-[11px]">
               Nigerian Waters
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--blue-600)] bg-[var(--blue-600)] px-2.5 py-1 text-[11px] font-semibold text-[var(--white)]">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--blue-600)] bg-[var(--blue-600)] px-2 py-1 text-[10.5px] font-semibold text-[var(--white)] sm:gap-1.5 sm:px-2.5 sm:text-[11px]">
               <Icon icon={ICONS.volume2} width={12} height={12} />
               <span>Read aloud</span>
               {/* Live animated voice equalizer bars */}
-              <span className="inline-flex h-3 items-end gap-[2px]" aria-hidden="true">
-                <span className="h-2 w-[2px] animate-pulse rounded-full bg-[var(--white)]" />
-                <span className="h-3 w-[2px] animate-bounce rounded-full bg-[var(--white)]" />
-                <span className="h-1.5 w-[2px] animate-pulse rounded-full bg-[var(--white)]" />
+              <span className="inline-flex h-2.5 items-end gap-[2px] sm:h-3" aria-hidden="true">
+                <span className="h-1.5 w-[2px] animate-pulse rounded-full bg-[var(--white)] sm:h-2" />
+                <span className="h-2.5 w-[2px] animate-bounce rounded-full bg-[var(--white)] sm:h-3" />
+                <span className="h-1 w-[2px] animate-pulse rounded-full bg-[var(--white)] sm:h-1.5" />
               </span>
             </span>
             <span className="hidden rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-2.5 py-1 text-[11px] font-semibold text-[var(--navy-700)] sm:inline-flex">
@@ -311,10 +316,10 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
         </div>
 
         {/* Thread Body */}
-        <div className="flex-1 space-y-3.5 p-3.5 sm:p-4">
+        <div className="flex-1 space-y-2.5 p-2.5 sm:space-y-3.5 sm:p-4">
           {/* User Question Bubble */}
           <div className="flex justify-end">
-            <div className="max-w-lg rounded-[16px] rounded-tr-[5px] bg-[var(--navy-900)] px-3.5 py-2 text-[12.5px] font-medium text-[var(--white)] shadow-xs">
+            <div className="max-w-[92%] rounded-[14px] rounded-tr-[4px] bg-[var(--navy-900)] px-3 py-2 text-[11.5px] leading-snug font-medium text-[var(--white)] shadow-xs sm:max-w-lg sm:rounded-[16px] sm:rounded-tr-[5px] sm:px-3.5 sm:text-[12.5px]">
               {step === 0 ? (
                 <span>
                   {DEMO_QUESTION.slice(0, typedLen)}
@@ -329,75 +334,83 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
           </div>
 
           {/* Poseidon Answer Card */}
-          <div className="flex items-start gap-2.5">
+          <div className="flex items-start gap-2 sm:gap-2.5">
             <span className="mt-0.5 hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--blue-200)] bg-[var(--white)] sm:inline-flex">
               <LogoMark size={17} variant="blue" />
             </span>
 
-            <div className="min-w-0 flex-1 space-y-2.5">
+            <div className="min-w-0 flex-1 space-y-2 sm:space-y-2.5">
               {/* Answer Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full border border-[var(--blue-200)] bg-[var(--blue-100)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--navy-700)]">
+                  <span className="rounded-full border border-[var(--blue-200)] bg-[var(--blue-100)] px-2 py-0.5 text-[10px] font-semibold text-[var(--navy-700)] sm:px-2.5 sm:text-[11px]">
                     AIS gap, Nigeria EEZ
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--ink-500)] tabular-nums">
+                  <span className="font-mono text-[10.5px] text-[var(--ink-500)] tabular-nums sm:text-[11px]">
                     {totalResults} results
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-2.5 py-1 text-[11px] font-semibold text-[var(--navy-700)]">
-                    <Icon icon={ICONS.volume2} width={12} height={12} />
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--navy-700)] sm:px-2.5 sm:py-1 sm:text-[11px]">
+                    <Icon icon={ICONS.volume2} width={11} height={11} />
                     Explain all
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[var(--white)] transition-transform ${
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-[var(--white)] transition-transform sm:px-2.5 sm:py-1 sm:text-[11px] ${
                       showBriefing
                         ? 'scale-105 bg-[var(--navy-900)] ring-2 ring-[var(--blue-500)]/40'
                         : 'bg-[var(--blue-600)]'
                     }`}
                   >
-                    <Icon icon={ICONS.fileText} width={12} height={12} />
-                    Generate briefing
+                    <Icon icon={ICONS.fileText} width={11} height={11} />
+                    <span>
+                      <span className="hidden sm:inline">Generate </span>Briefing
+                    </span>
                   </span>
                 </div>
               </div>
 
-              <p className="text-[12.5px] leading-relaxed text-[var(--ink-900)]">{summaryText}</p>
+              <p className="text-[11.5px] leading-relaxed text-[var(--ink-900)] sm:text-[12.5px]">
+                {summaryText}
+              </p>
 
               {/* Main Tabbed Workspace Card */}
-              <div className="rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] p-3 shadow-[var(--shadow-card)]">
+              <div className="rounded-[12px] border border-[var(--blue-200)] bg-[var(--white)] p-2 shadow-[var(--shadow-card)] sm:p-3">
                 {/* Tabs Row */}
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--blue-200)] pb-2">
-                  <div className="flex items-center gap-1.5 text-[11.5px] font-semibold">
+                <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[var(--blue-200)] pb-2 sm:mb-3">
+                  <div className="grid w-full grid-cols-3 gap-1 text-[10.5px] font-semibold sm:flex sm:w-auto sm:items-center sm:gap-1.5 sm:text-[11.5px]">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${
+                      className={`inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-1 sm:px-2.5 ${
                         activeTab === 'map'
                           ? 'border border-[var(--blue-200)] bg-[var(--blue-100)] text-[var(--navy-900)]'
                           : 'text-[var(--ink-600)]'
                       }`}
                     >
-                      <Icon icon={ICONS.mapPin} width={12} height={12} />
-                      Map view
+                      <Icon icon={ICONS.mapPin} width={11} height={11} className="shrink-0" />
+                      <span>
+                        Map<span className="hidden sm:inline"> view</span>
+                      </span>
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[var(--ink-600)]">
-                      <Icon icon={ICONS.ship} width={12} height={12} />
-                      Results ({rows.length})
+                    <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[var(--ink-600)] sm:px-2.5">
+                      <Icon icon={ICONS.ship} width={11} height={11} className="shrink-0" />
+                      <span>Results ({rows.length})</span>
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${
+                      className={`inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-1 sm:px-2.5 ${
                         activeTab === 'sources'
                           ? 'border border-[var(--blue-200)] bg-[var(--blue-100)] text-[var(--navy-900)]'
                           : 'text-[var(--ink-600)]'
                       }`}
                     >
-                      <Icon icon={ICONS.database} width={12} height={12} />
-                      Sources &amp; rules
+                      <Icon icon={ICONS.database} width={11} height={11} className="shrink-0" />
+                      <span>
+                        Sources<span className="hidden sm:inline"> &amp; rules</span>
+                      </span>
                     </span>
                   </div>
 
-                  <span className="hidden items-center gap-1 rounded-full border border-[var(--blue-200)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--navy-700)] sm:inline-flex">
+                  <span className="hidden shrink-0 items-center gap-1 rounded-full border border-[var(--blue-200)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--navy-700)] sm:inline-flex">
                     <Icon icon={ICONS.volume2} width={11} height={11} />
                     {activeTab === 'sources' ? 'Explain sources' : 'Explain map'}
                   </span>
@@ -450,25 +463,26 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                   </div>
                 ) : (
                   /* Animated Control-Room Map + Synced Vessel Card + Results Table */
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+                  <div className="space-y-2.5 sm:space-y-3">
+                    <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
                       {/* Animated Map Canvas */}
                       <div className="overflow-hidden rounded-[10px] border border-[var(--blue-200)] bg-[var(--map-ocean)] lg:col-span-8">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-1.5 text-[10.5px]">
-                          <span className="font-bold text-[var(--navy-900)]">
-                            Nigerian Waters Map ({rows.length} flagged)
+                        <div className="flex items-center justify-between gap-1.5 border-b border-[var(--blue-200)] bg-[var(--white)] px-2 py-1.5 text-[10px] sm:px-2.5 sm:text-[10.5px]">
+                          <span className="truncate font-bold text-[var(--navy-900)]">
+                            Nigerian Waters<span className="hidden sm:inline"> Map</span> ({rows.length}
+                            <span className="hidden sm:inline"> flagged</span>)
                           </span>
-                          <div className="flex items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
                             <span className="rounded bg-[var(--blue-100)] px-1.5 py-0.5 font-semibold text-[var(--navy-900)]">
                               Map
                             </span>
-                            <span className="rounded px-1.5 py-0.5 text-[var(--ink-500)]">
+                            <span className="hidden rounded px-1.5 py-0.5 text-[var(--ink-500)] sm:inline">
                               Ocean
                             </span>
                             <span className="rounded px-1.5 py-0.5 text-[var(--ink-500)]">
                               Satellite
                             </span>
-                            <span className="ml-1 inline-flex items-center rounded border border-[var(--blue-200)] px-1 py-0.5 text-[var(--navy-700)]">
+                            <span className="ml-0.5 inline-flex items-center rounded border border-[var(--blue-200)] px-1 py-0.5 text-[var(--navy-700)] sm:ml-1">
                               <Icon icon={ICONS.maximize2} width={10} height={10} />
                             </span>
                           </div>
@@ -476,7 +490,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
 
                         <svg
                           viewBox="0 0 540 260"
-                          className="h-[195px] w-full sm:h-[220px]"
+                          className="h-[175px] w-full sm:h-[220px]"
                           role="img"
                           aria-label="Animated preview of Poseidon Nigerian waters map"
                         >
@@ -640,10 +654,10 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                       </div>
 
                       {/* Synced Vessel Identity & Trajectory Card */}
-                      <div className="flex flex-col justify-between rounded-[10px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 p-3 lg:col-span-4">
-                        <div className="space-y-2">
+                      <div className="flex flex-col justify-between rounded-[10px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 p-2.5 sm:p-3 lg:col-span-4">
+                        <div className="space-y-1.5 sm:space-y-2">
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--navy-700)]">
+                            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[var(--navy-700)] sm:text-[11px]">
                               <EventMarkerIcon type={selectedRow.type} size={13} />
                               {selectedRow.id}
                             </span>
@@ -651,10 +665,10 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                           </div>
 
                           <div>
-                            <p className="truncate text-[13px] font-extrabold text-[var(--navy-900)]">
+                            <p className="truncate text-[12.5px] font-extrabold text-[var(--navy-900)] sm:text-[13px]">
                               {selectedRow.vessel}
                             </p>
-                            <p className="font-mono text-[10.5px] text-[var(--ink-500)]">
+                            <p className="font-mono text-[10px] text-[var(--ink-500)] sm:text-[10.5px]">
                               MMSI {selectedRow.mmsi} &middot; {selectedRow.flag}
                             </p>
                           </div>
@@ -674,19 +688,55 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                             </div>
                           </div>
 
-                          <p className="text-[11px] leading-snug text-[var(--ink-600)]">
+                          <p className="text-[10.5px] leading-snug text-[var(--ink-600)] sm:text-[11px]">
                             {selectedRow.rule}
                           </p>
                         </div>
 
-                        <p className="mt-2 font-mono text-[10px] text-[var(--ink-500)] tabular-nums">
+                        <p className="mt-1.5 font-mono text-[10px] text-[var(--ink-500)] tabular-nums sm:mt-2">
                           {selectedRow.startUtc}
                         </p>
                       </div>
                     </div>
 
-                    {/* Synced Compact Results Table */}
-                    <div className="overflow-x-auto rounded-[10px] border border-[var(--blue-200)]">
+                    {/* Synced Compact Results List (Mobile Cards) */}
+                    <div className="space-y-1.5 sm:hidden">
+                      {rows.slice(0, 3).map((row, idx) => {
+                        const active = idx === safeIdx
+                        return (
+                          <button
+                            key={row.id}
+                            type="button"
+                            onClick={() => {
+                              setUserPinned(true)
+                              setSelectedIdx(idx)
+                            }}
+                            className={`w-full rounded-[9px] border px-2.5 py-2 text-left transition-colors ${
+                              active
+                                ? 'border-[var(--blue-500)] bg-[var(--blue-100)]/75'
+                                : 'border-[var(--blue-200)] bg-[var(--white)] hover:bg-[var(--blue-50)]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-bold text-[var(--navy-900)]">
+                                <EventMarkerIcon type={row.type} size={12} />
+                                <span className="truncate">{row.vessel}</span>
+                              </span>
+                              <ForReviewChip />
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-[var(--ink-600)] tabular-nums">
+                              <span className="font-semibold text-[var(--navy-700)]">
+                                {EVENT_STYLES[row.type].label} &middot; {row.distanceNm} NM
+                              </span>
+                              <span className="font-mono text-[var(--ink-500)]">{row.startUtc}</span>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    {/* Synced Compact Results Table (sm+) */}
+                    <div className="hidden overflow-x-auto rounded-[10px] border border-[var(--blue-200)] sm:block">
                       <table className="w-full min-w-[440px] border-collapse text-left text-[11.5px] tabular-nums">
                         <thead className="bg-[var(--blue-100)] text-[10.5px] font-bold text-[var(--navy-700)]">
                           <tr>
@@ -743,25 +793,25 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
         </div>
 
         {/* Real-App Bottom Voice + Text Composer */}
-        <div className="border-t border-[var(--blue-200)] bg-[var(--white)] px-3.5 py-2.5">
-          <div className="flex items-center gap-2 rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)]/60 py-1.5 pl-4 pr-1.5">
-            <span className="min-w-0 flex-1 truncate text-[12px] text-[var(--ink-500)]">
+        <div className="border-t border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-2 sm:px-3.5 sm:py-2.5">
+          <div className="flex items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)]/60 py-1 pl-3 pr-1 sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5">
+            <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--ink-500)] sm:text-[12px]">
               {step === 0
                 ? 'Listening… speak a question or say "Zoom to Bonny"'
                 : 'Ask a follow-up question or tap the mic to speak…'}
             </span>
             <span
-              className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold ${
+              className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[10.5px] font-semibold sm:h-7 sm:px-2.5 sm:text-[11px] ${
                 step === 0
                   ? 'animate-pulse bg-[var(--danger)] text-[var(--white)]'
                   : 'border border-[var(--blue-200)] bg-[var(--white)] text-[var(--navy-700)]'
               }`}
             >
-              <Icon icon={ICONS.mic} width={13} height={13} />
+              <Icon icon={ICONS.mic} width={12} height={12} />
               {step === 0 && <span className="font-mono">0:04</span>}
             </span>
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)]">
-              <Icon icon={ICONS.arrowRight} width={13} height={13} />
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--blue-600)] text-[var(--white)] sm:h-7 sm:w-7">
+              <Icon icon={ICONS.arrowRight} width={12} height={12} />
             </span>
           </div>
         </div>
@@ -769,21 +819,23 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
 
       {/* Step 4: Animated Cited Briefing Overlay */}
       {showBriefing && (
-        <div className="animate-toast-enter absolute inset-x-3 bottom-3 z-20 rounded-[14px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-float)] sm:inset-x-auto sm:right-4 sm:top-16 sm:bottom-auto sm:w-[340px]">
-          <div className="flex items-center justify-between gap-2 rounded-t-[13px] bg-[var(--navy-900)] px-3.5 py-2.5 text-[var(--white)]">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--blue-300)]">
+        <div className="animate-toast-enter absolute inset-x-2.5 bottom-12 z-20 rounded-[13px] border border-[var(--blue-200)] bg-[var(--white)] shadow-[var(--shadow-float)] sm:inset-x-auto sm:right-4 sm:top-16 sm:bottom-auto sm:w-[340px] sm:rounded-[14px]">
+          <div className="flex items-center justify-between gap-2 rounded-t-[12px] bg-[var(--navy-900)] px-3 py-2 text-[var(--white)] sm:rounded-t-[13px] sm:px-3.5 sm:py-2.5">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--blue-300)] sm:text-[11px]">
                 Cited briefing
               </p>
-              <p className="text-[12.5px] font-extrabold">Nigerian EEZ Activity</p>
+              <p className="truncate text-[12px] font-extrabold sm:text-[12.5px]">
+                Nigerian EEZ Activity
+              </p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--blue-600)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--white)]">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--blue-600)] px-2 py-1 text-[10px] font-semibold text-[var(--white)] sm:px-2.5 sm:text-[10.5px]">
               <Icon icon={ICONS.download} width={11} height={11} />
               Save PDF
             </span>
           </div>
-          <div className="space-y-2 p-3.5 text-[12px] leading-relaxed text-[var(--ink-900)]">
-            <p className="rounded-lg bg-[var(--blue-50)] p-2.5">
+          <div className="space-y-1.5 p-2.5 text-[11px] leading-relaxed text-[var(--ink-900)] sm:space-y-2 sm:p-3.5 sm:text-[12px]">
+            <p className="rounded-lg bg-[var(--blue-50)] p-2 sm:p-2.5">
               {rows[0]?.vessel} switched off its tracker {rows[0]?.distanceNm} NM offshore for{' '}
               {rows[0]?.duration}{' '}
               <CitationChip
@@ -796,7 +848,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
               />
             </p>
             {rows[1] && (
-              <p className="rounded-lg bg-[var(--blue-50)] p-2.5">
+              <p className="rounded-lg bg-[var(--blue-50)] p-2 sm:p-2.5">
                 {rows[1].vessel} flagged {rows[1].distanceNm} NM offshore ({rows[1].duration}){' '}
                 <CitationChip
                   rowId={rows[1].id}
@@ -808,7 +860,7 @@ export function MockWorkspace({ step }: MockWorkspaceProps) {
                 />
               </p>
             )}
-            <p className="font-mono text-[10px] text-[var(--ink-500)]">
+            <p className="font-mono text-[9.5px] text-[var(--ink-500)] sm:text-[10px]">
               Source: Global Fishing Watch (CC BY-NC 4.0) &middot; All times UTC
             </p>
           </div>
