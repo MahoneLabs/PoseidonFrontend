@@ -3,8 +3,11 @@ import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { APISuccessResponse } from './types'
 import { showErrorToast } from '../utils/toast'
 
-// Use Vite dev proxy in development (avoids CORS on localhost); use VITE_API_URL in production
-const RAW_BASE_URL = (import.meta.env['VITE_API_URL'] as string | undefined) || ''
+// Use Vite dev proxy in development (avoids CORS on localhost);
+// in production, use VITE_API_URL from hosting env vars or fall back to the deployed Render API
+const DEFAULT_PROD_API_URL = 'https://poseidon-api-2foq.onrender.com'
+const RAW_BASE_URL =
+  (import.meta.env['VITE_API_URL'] as string | undefined)?.trim() || DEFAULT_PROD_API_URL
 const BASE_URL = import.meta.env.DEV ? '' : RAW_BASE_URL.replace(/\/+$/, '')
 
 const defaultHeaders: Record<string, string> = {
