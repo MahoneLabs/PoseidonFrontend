@@ -250,7 +250,7 @@ export function WorkspacePage() {
   }
 
   return (
-    <div className="relative flex h-dvh w-full overflow-hidden bg-[var(--blue-50)] text-[var(--ink-900)]">
+    <div className="fixed inset-0 flex w-full overflow-hidden overscroll-none bg-[var(--blue-50)] text-[var(--ink-900)]">
       {/* Mobile-only subtle tap-to-close scrim when sidebar is expanded (no blur) */}
       {sidebarOpen && (
         <div
@@ -472,7 +472,13 @@ export function WorkspacePage() {
         {/* Top Bar */}
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--blue-200)] bg-[var(--white)] px-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-[15px] font-bold text-[var(--navy-900)]">Poseidon</span>
+            <span
+              className={`truncate text-[15px] font-bold text-[var(--navy-900)] ${
+                lastAnswer ? 'hidden sm:inline' : ''
+              }`}
+            >
+              Poseidon
+            </span>
             <span className="hidden rounded-full bg-[var(--blue-100)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--navy-700)] sm:inline-flex">
               Nigerian Waters
             </span>
