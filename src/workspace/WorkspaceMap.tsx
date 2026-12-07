@@ -14,6 +14,8 @@ import { ICONS } from '../lib/icons'
 import { cleanApiLabel, formatDurationHours, formatNm, formatUtcTimestamp } from '../lib/format'
 import { speak } from '../hooks/useTapToSpeak'
 import { buildSelectedVesselSpeech } from '../lib/voiceNarrator'
+import { exportReplayVideo } from '../lib/replayVideoExporter'
+import { showPoseidonToast } from '../utils/toast'
 import type { FlaggedEventDto, VesselDto } from '../services/types'
 import { UseGetMapPlacesQuery, UseGetMapZonesQuery } from '../services/queries/map'
 import { UseRefreshMapLayersMutation } from '../services/mutations/map'
@@ -222,10 +224,11 @@ export function WorkspaceMap({
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [mapReadyTick, setMapReadyTick] = useState(0)
 
-  // Vessel Replay state (10-second animated journey playback)
+  // Vessel Replay state (10-second animated journey playback + video export)
   const [replayOpen, setReplayOpen] = useState(false)
   const [replayPlaying, setReplayPlaying] = useState(false)
   const [replayProgress, setReplayProgress] = useState(0)
+  const [exportProgress, setExportProgress] = useState<number | null>(null)
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -405,6 +408,46 @@ export function WorkspaceMap({
     setReplayOpen(true)
     setReplayPlaying(true)
   }, [replayGeometry])
+
+  const handleDownloadReplayVideo = useCallback(async () => {
+    if (!replayGeometry || !selectedEvent || exportProgress !== null) return
+    const vesselName =
+      selectedVessel?.name ||
+      `Vessel ${selectedVessel?.mmsi || selectedEvent.vesselIds[0]?.slice(0, 8) || 'Unknown'}`
+
+    setExportProgress(1)
+    try {
+      await exportReplayVideo(
+        {
+          vesselName,
+          mmsi: selectedVessel?.mmsi,
+          flag: selectedVessel?.flag,
+          vesselType: selectedVessel?.type,
+          eventType: replayGeometry.type,
+          ruleLabel: selectedEvent.rule.label,
+          ruleThreshold: selectedEvent.rule.threshold,
+          ruleCitation: selectedEvent.rule.citation,
+          approach: replayGeometry.approach,
+          start: replayGeometry.start,
+          end: replayGeometry.end,
+          totalHours: replayGeometry.totalHours,
+          gapNm: replayGeometry.gapNm,
+          startMs: replayGeometry.startMs,
+          endMs: replayGeometry.endMs,
+          tileUrlTemplate: BASEMAPS[basemap].url,
+        },
+        (pct) => setExportProgress(pct),
+      )
+      showPoseidonToast('success', 'Vessel replay video downloaded.')
+    } catch (err) {
+      showPoseidonToast(
+        'error',
+        err instanceof Error ? err.message : 'Could not export replay video in this browser.',
+      )
+    } finally {
+      setExportProgress(null)
+    }
+  }, [basemap, exportProgress, replayGeometry, selectedEvent, selectedVessel])
 
   // Stop replay cleanly when switching to a different vessel or query
   useEffect(() => {
@@ -1273,6 +1316,19 @@ export function WorkspaceMap({
                       <span className="hidden font-mono text-[11px] text-[var(--blue-300)] tabular-nums sm:inline">
                         {replayGeometry.type === 'ais_gap' ? 'no signal' : 'duration'}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleDownloadReplayVideo()}
+                        disabled={exportProgress !== null}
+                        title="Download HD replay video"
+                        aria-label="Download vessel replay video"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--white)]/25 bg-[var(--white)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--white)] transition-colors hover:bg-[var(--white)]/20 disabled:cursor-wait disabled:opacity-70"
+                      >
+                        <Icon icon={ICONS.download} width={12} height={12} aria-hidden="true" />
+                        <span>
+                          {exportProgress !== null ? `Exporting ${exportProgress}%` : 'Download video'}
+                        </span>
+                      </button>
                       <button
                         type="button"
                         onClick={closeReplay}
