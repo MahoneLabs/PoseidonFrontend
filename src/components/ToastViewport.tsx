@@ -12,7 +12,7 @@ export function ToastViewport() {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2"
+      className="fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2 print:hidden"
     >
       {toasts.map((toast) => {
         const tone =

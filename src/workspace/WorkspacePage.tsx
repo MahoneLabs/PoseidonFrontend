@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom'
 import { Icon } from '@iconify/react'
 import { LogoLockup, LogoMark } from '../assets/Logo'
 import { ICONS } from '../lib/icons'
-import { speak, stopSpeaking, useIsSpeaking, useTapToSpeak } from '../hooks/useTapToSpeak'
+import {
+  speak,
+  stopSpeaking,
+  switchVoiceGender,
+  useIsSpeaking,
+  useTapToSpeak,
+} from '../hooks/useTapToSpeak'
 import { buildFullExplanationSpeech } from '../lib/voiceNarrator'
 import {
   UseAskMutation,
@@ -56,6 +62,7 @@ export function WorkspacePage() {
   const dispatchMapCommand = useWorkspaceStore((s) => s.dispatchMapCommand)
   const triggerLoadMore = useWorkspaceStore((s) => s.triggerLoadMore)
   const selectedEventId = useWorkspaceStore((s) => s.selectedEventId)
+  const voiceGender = useWorkspaceStore((s) => s.voiceGender)
   const isSpeaking = useIsSpeaking()
 
   const [input, setInput] = useState('')
@@ -473,16 +480,49 @@ export function WorkspacePage() {
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {lastAnswer && (
-              <button
-                type="button"
-                onClick={() => speak(buildFullExplanationSpeech(lastAnswer, selectedEventId))}
-                title="Read latest answer aloud"
-                aria-label="Read latest answer aloud"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-50)] sm:px-3"
-              >
-                <Icon icon={ICONS.volume2} width={14} height={14} aria-hidden="true" />
-                <span className="hidden sm:inline">Read aloud</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <div
+                  role="group"
+                  aria-label="Reading voice gender"
+                  className="inline-flex rounded-full border border-[var(--blue-200)] bg-[var(--blue-50)] p-0.5 text-[11px] font-semibold"
+                >
+                  <button
+                    type="button"
+                    onClick={() => switchVoiceGender('female')}
+                    aria-pressed={voiceGender === 'female'}
+                    className={`cursor-pointer rounded-full px-2 py-1 transition-colors ${
+                      voiceGender === 'female'
+                        ? 'bg-[var(--white)] text-[var(--navy-900)] shadow-xs'
+                        : 'text-[var(--ink-600)] hover:text-[var(--navy-900)]'
+                    }`}
+                  >
+                    Female
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchVoiceGender('male')}
+                    aria-pressed={voiceGender === 'male'}
+                    className={`cursor-pointer rounded-full px-2 py-1 transition-colors ${
+                      voiceGender === 'male'
+                        ? 'bg-[var(--white)] text-[var(--navy-900)] shadow-xs'
+                        : 'text-[var(--ink-600)] hover:text-[var(--navy-900)]'
+                    }`}
+                  >
+                    Male
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => speak(buildFullExplanationSpeech(lastAnswer, selectedEventId))}
+                  title={`Read latest answer aloud (${voiceGender} voice)`}
+                  aria-label="Read latest answer aloud"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--blue-200)] bg-[var(--white)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--navy-700)] transition-colors hover:bg-[var(--blue-50)] sm:px-3"
+                >
+                  <Icon icon={ICONS.volume2} width={14} height={14} aria-hidden="true" />
+                  <span className="hidden sm:inline">Read aloud</span>
+                </button>
+              </div>
             )}
 
             <button
@@ -713,14 +753,44 @@ export function WorkspacePage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-[60] flex items-center gap-2.5 rounded-full border border-[var(--navy-700)] bg-[var(--navy-900)] py-2 pl-3.5 pr-2 text-[12px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] sm:bottom-6 sm:right-6"
+          className="fixed bottom-20 right-4 z-[60] flex items-center gap-2.5 rounded-full border border-[var(--navy-700)] bg-[var(--navy-900)] py-2 pl-3.5 pr-2 text-[12px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] sm:bottom-6 sm:right-6 print:hidden"
         >
           <span className="inline-flex h-3.5 items-end gap-[2px]" aria-hidden="true">
             <span className="h-2 w-[2.5px] animate-pulse rounded-full bg-[var(--blue-300)]" />
             <span className="h-3.5 w-[2.5px] animate-bounce rounded-full bg-[var(--blue-300)]" />
             <span className="h-2.5 w-[2.5px] animate-pulse rounded-full bg-[var(--blue-300)]" />
           </span>
-          <span>Reading aloud…</span>
+          <span className="hidden sm:inline">Reading aloud…</span>
+          <div
+            role="group"
+            aria-label="Switch active voice gender"
+            className="inline-flex rounded-full border border-[var(--white)]/20 bg-[var(--white)]/10 p-0.5 text-[11px] font-semibold"
+          >
+            <button
+              type="button"
+              onClick={() => switchVoiceGender('female')}
+              aria-pressed={voiceGender === 'female'}
+              className={`cursor-pointer rounded-full px-2 py-0.5 transition-colors ${
+                voiceGender === 'female'
+                  ? 'bg-[var(--white)] text-[var(--navy-900)]'
+                  : 'text-[var(--blue-100)] hover:text-[var(--white)]'
+              }`}
+            >
+              Female
+            </button>
+            <button
+              type="button"
+              onClick={() => switchVoiceGender('male')}
+              aria-pressed={voiceGender === 'male'}
+              className={`cursor-pointer rounded-full px-2 py-0.5 transition-colors ${
+                voiceGender === 'male'
+                  ? 'bg-[var(--white)] text-[var(--navy-900)]'
+                  : 'text-[var(--blue-100)] hover:text-[var(--white)]'
+              }`}
+            >
+              Male
+            </button>
+          </div>
           <button
             type="button"
             onClick={stopSpeaking}

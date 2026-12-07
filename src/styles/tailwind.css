@@ -171,3 +171,46 @@ input:user-invalid {
     scroll-behavior: auto !important;
   }
 }
+
+/* Clean multi-page A4 print layout for Poseidon Briefing Modal */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.poseidon-printing-briefing #root {
+    display: none !important;
+  }
+
+  [data-briefing-overlay] {
+    display: none !important;
+  }
+
+  [data-briefing-sheet] {
+    position: static !important;
+    inset: auto !important;
+    left: 0 !important;
+    top: 0 !important;
+    transform: none !important;
+    translate: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}

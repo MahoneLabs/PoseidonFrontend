@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { showPoseidonToast } from '../utils/toast'
+import { useWorkspaceStore, type VoiceGender } from '../state/useWorkspaceStore'
 
 const MAX_RECORDING_MS = 15_000
 const MAX_AUDIO_BYTES = 1_000_000 // 1 MB backend limit
@@ -24,6 +25,8 @@ function pickRecorderMimeType(): string | undefined {
 let speakingState = false
 let speechSessionId = 0
 let speakingPollTimer: number | null = null
+let activeChunks: string[] = []
+let activeChunkIndex = 0
 const speakingListeners = new Set<() => void>()
 
 function clearSpeakingPoll() {
@@ -81,15 +84,88 @@ function chunkSpeechText(text: string): string[] {
   return chunks
 }
 
-function selectPreferredVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | undefined {
+const FEMALE_VOICE_HINTS = [
+  'ezinne',
+  'female',
+  'samantha',
+  'zira',
+  'aria',
+  'jenny',
+  'sonia',
+  'hazel',
+  'libby',
+  'karen',
+  'moira',
+  'tessa',
+  'victoria',
+  'susan',
+  'ava',
+  'allison',
+  'fiona',
+  'serena',
+  'kate',
+  'google uk english female',
+]
+
+const MALE_VOICE_HINTS = [
+  'abeo',
+  'male',
+  'daniel',
+  'david',
+  'george',
+  'mark',
+  'ryan',
+  'alex',
+  'oliver',
+  'arthur',
+  'guy',
+  'christopher',
+  'james',
+  'william',
+  'fred',
+  'rishi',
+  'aaron',
+  'google uk english male',
+]
+
+function matchesGender(voice: SpeechSynthesisVoice, gender: VoiceGender): boolean {
+  const name = voice.name.toLowerCase()
+  const hints = gender === 'male' ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS
+  const oppositeHints = gender === 'male' ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS
+  if (hints.some((h) => name.includes(h))) {
+    // Guard against "female" matching substring "male"
+    if (gender === 'male' && name.includes('female')) return false
+    return true
+  }
+  return false && !oppositeHints.length
+}
+
+function selectPreferredVoice(
+  synth: SpeechSynthesis,
+  gender: VoiceGender,
+): { voice?: SpeechSynthesisVoice; matchedGender: boolean } {
   const voices = synth.getVoices()
-  return (
-    voices.find((v) => v.lang.toLowerCase() === 'en-ng') ??
-    voices.find((v) => v.lang.toLowerCase().startsWith('en-ng')) ??
-    voices.find((v) => v.lang.toLowerCase() === 'en-gb') ??
-    voices.find((v) => v.lang.toLowerCase() === 'en-us') ??
-    voices.find((v) => v.lang.toLowerCase().startsWith('en'))
-  )
+  const englishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('en'))
+
+  const buckets = [
+    englishVoices.filter((v) => v.lang.toLowerCase().startsWith('en-ng')),
+    englishVoices.filter((v) => v.lang.toLowerCase() === 'en-gb'),
+    englishVoices.filter((v) => v.lang.toLowerCase() === 'en-us'),
+    englishVoices,
+  ]
+
+  // 1. Prefer exact gender match in Nigerian English -> en-GB -> en-US -> any English
+  for (const bucket of buckets) {
+    const match = bucket.find((v) => matchesGender(v, gender))
+    if (match) return { voice: match, matchedGender: true }
+  }
+
+  // 2. Fallback to best English voice available
+  for (const bucket of buckets) {
+    if (bucket.length > 0) return { voice: bucket[0], matchedGender: false }
+  }
+
+  return { voice: undefined, matchedGender: false }
 }
 
 /**
@@ -97,12 +173,104 @@ function selectPreferredVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | un
  */
 export function stopSpeaking(): void {
   speechSessionId += 1
+  activeChunks = []
+  activeChunkIndex = 0
   setSpeakingState(false)
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
   try {
     window.speechSynthesis.cancel()
   } catch {
     // Ignore browser speechSynthesis quirks
+  }
+}
+
+function speakFromChunk(chunks: string[], startIndex: number, gender: VoiceGender): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+  const remaining = chunks.slice(startIndex)
+  if (remaining.length === 0) {
+    activeChunks = []
+    activeChunkIndex = 0
+    setSpeakingState(false)
+    return
+  }
+
+  try {
+    const synth = window.speechSynthesis
+    const mySession = ++speechSessionId
+    clearSpeakingPoll()
+    synth.cancel()
+
+    activeChunks = chunks
+    activeChunkIndex = startIndex
+
+    const { voice: preferredVoice, matchedGender } = selectPreferredVoice(synth, gender)
+    setSpeakingState(true)
+
+    remaining.forEach((chunk, offset) => {
+      const absoluteIdx = startIndex + offset
+      const utterance = new SpeechSynthesisUtterance(chunk)
+      if (preferredVoice) {
+        utterance.voice = preferredVoice
+        utterance.lang = preferredVoice.lang
+      } else {
+        utterance.lang = 'en-NG'
+      }
+      utterance.rate = 1.0
+      utterance.pitch = matchedGender ? 1.0 : gender === 'male' ? 0.88 : 1.08
+
+      utterance.onstart = () => {
+        if (mySession === speechSessionId) {
+          activeChunkIndex = absoluteIdx
+        }
+      }
+
+      if (offset === remaining.length - 1) {
+        utterance.onend = () => {
+          if (mySession === speechSessionId) {
+            activeChunks = []
+            activeChunkIndex = 0
+            setSpeakingState(false)
+          }
+        }
+      }
+      utterance.onerror = () => {
+        if (mySession === speechSessionId) {
+          activeChunks = []
+          activeChunkIndex = 0
+          setSpeakingState(false)
+        }
+      }
+
+      synth.speak(utterance)
+    })
+
+    const startedAt = Date.now()
+    speakingPollTimer = window.setInterval(() => {
+      if (mySession !== speechSessionId) {
+        clearSpeakingPoll()
+        return
+      }
+      if (Date.now() - startedAt > 1200 && !synth.speaking && !synth.pending) {
+        activeChunks = []
+        activeChunkIndex = 0
+        setSpeakingState(false)
+      }
+    }, 500)
+  } catch {
+    activeChunks = []
+    activeChunkIndex = 0
+    setSpeakingState(false)
+  }
+}
+
+/**
+ * Switches between Female and Male voice immediately — if Poseidon is currently
+ * reading aloud, it seamlessly continues from the current sentence in the new voice.
+ */
+export function switchVoiceGender(nextGender: VoiceGender): void {
+  useWorkspaceStore.getState().setVoiceGender(nextGender)
+  if (speakingState && activeChunks.length > 0) {
+    speakFromChunk(activeChunks, activeChunkIndex, nextGender)
   }
 }
 
@@ -113,60 +281,13 @@ export function stopSpeaking(): void {
  */
 export function speak(text?: string | null): void {
   if (!text || !text.trim()) return
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-
-  try {
-    const synth = window.speechSynthesis
-    const mySession = ++speechSessionId
-    clearSpeakingPoll()
-    synth.cancel()
-
-    const chunks = chunkSpeechText(text)
-    if (chunks.length === 0) {
-      setSpeakingState(false)
-      return
-    }
-
-    const preferredVoice = selectPreferredVoice(synth)
-    setSpeakingState(true)
-
-    chunks.forEach((chunk, index) => {
-      const utterance = new SpeechSynthesisUtterance(chunk)
-      if (preferredVoice) {
-        utterance.voice = preferredVoice
-        utterance.lang = preferredVoice.lang
-      } else {
-        utterance.lang = 'en-NG'
-      }
-      utterance.rate = 1.0
-      utterance.pitch = 1.0
-
-      if (index === chunks.length - 1) {
-        utterance.onend = () => {
-          if (mySession === speechSessionId) setSpeakingState(false)
-        }
-      }
-      utterance.onerror = () => {
-        if (mySession === speechSessionId) setSpeakingState(false)
-      }
-
-      synth.speak(utterance)
-    })
-
-    // Safety poll in case browser finishes speech without firing onend
-    const startedAt = Date.now()
-    speakingPollTimer = window.setInterval(() => {
-      if (mySession !== speechSessionId) {
-        clearSpeakingPoll()
-        return
-      }
-      if (Date.now() - startedAt > 1200 && !synth.speaking && !synth.pending) {
-        setSpeakingState(false)
-      }
-    }, 500)
-  } catch {
-    setSpeakingState(false)
+  const chunks = chunkSpeechText(text)
+  if (chunks.length === 0) {
+    stopSpeaking()
+    return
   }
+  const gender = useWorkspaceStore.getState().voiceGender
+  speakFromChunk(chunks, 0, gender)
 }
 
 export interface UseTapToSpeakOptions {

@@ -18,6 +18,7 @@ export interface ChatSession {
 }
 
 export type AnswerViewTab = 'map' | 'table' | 'sources'
+export type VoiceGender = 'female' | 'male'
 
 export interface MapVoiceCommand {
   id: number
@@ -39,6 +40,7 @@ interface WorkspaceState {
   activeBriefing: BriefingData | null
   briefingModalOpen: boolean
   readAloud: boolean
+  voiceGender: VoiceGender
   voiceHelpOpen: boolean
   mapCommand: MapVoiceCommand | null
   loadMoreTrigger: number
@@ -59,6 +61,7 @@ interface WorkspaceState {
   openBriefing: (briefing: BriefingData) => void
   setBriefingModalOpen: (open: boolean) => void
   toggleReadAloud: () => void
+  setVoiceGender: (gender: VoiceGender) => void
   setVoiceHelpOpen: (open: boolean) => void
   dispatchMapCommand: (cmd: Omit<MapVoiceCommand, 'id'>) => void
   triggerLoadMore: () => void
@@ -79,6 +82,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       activeBriefing: null,
       briefingModalOpen: false,
       readAloud: false,
+      voiceGender: 'female',
       voiceHelpOpen: false,
       mapCommand: null,
       loadMoreTrigger: 0,
@@ -194,6 +198,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       openBriefing: (activeBriefing) => set({ activeBriefing, briefingModalOpen: true }),
       setBriefingModalOpen: (briefingModalOpen) => set({ briefingModalOpen }),
       toggleReadAloud: () => set((s) => ({ readAloud: !s.readAloud })),
+      setVoiceGender: (voiceGender) => set({ voiceGender }),
       setVoiceHelpOpen: (voiceHelpOpen) => set({ voiceHelpOpen }),
       dispatchMapCommand: (cmd) =>
         set({
@@ -207,6 +212,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         sessions: state.sessions,
         activeSessionId: state.activeSessionId,
         readAloud: state.readAloud,
+        voiceGender: state.voiceGender,
       }),
     },
   ),
