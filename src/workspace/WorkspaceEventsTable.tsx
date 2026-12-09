@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Icon } from '@iconify/react'
 import {
   getCoreRowModel,
   getSortedRowModel,
@@ -152,15 +153,29 @@ export function WorkspaceEventsTable({
         accessorKey: 'flag',
         header: 'Flag',
         cell: (info) => {
-          const { emoji, code, name } = getCountryFlagInfo(info.getValue<string>())
+          const { alpha2, code, name } = getCountryFlagInfo(info.getValue<string>())
           return (
             <span
               title={name}
               className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[var(--navy-900)]"
             >
-              <span aria-hidden="true" className="text-[15px] leading-none">
-                {emoji}
-              </span>
+              {alpha2 ? (
+                <Icon
+                  icon={`flag:${alpha2}-4x3`}
+                  width={18}
+                  height={13}
+                  aria-hidden="true"
+                  className="shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(15,23,42,0.12)]"
+                />
+              ) : (
+                <Icon
+                  icon="lucide:flag"
+                  width={14}
+                  height={14}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--ink-400)]"
+                />
+              )}
               <span>{code}</span>
             </span>
           )

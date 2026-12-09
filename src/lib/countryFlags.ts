@@ -117,18 +117,20 @@ function alpha2ToFlagEmoji(alpha2: string): string {
 }
 
 export function getCountryFlagInfo(rawCode?: string | null): {
+  alpha2: string | null
   emoji: string
   code: string
   name: string
 } {
   const clean = (rawCode || '').trim().toUpperCase()
   if (!clean || clean === 'N/A' || clean === 'UNKNOWN') {
-    return { emoji: '🏳️', code: 'N/A', name: 'Unknown flag' }
+    return { alpha2: null, emoji: '🏳️', code: 'N/A', name: 'Unknown flag' }
   }
 
   const mapped = ISO3_TO_INFO[clean]
   if (mapped) {
     return {
+      alpha2: mapped.alpha2.toLowerCase(),
       emoji: alpha2ToFlagEmoji(mapped.alpha2),
       code: clean,
       name: mapped.name,
@@ -138,11 +140,12 @@ export function getCountryFlagInfo(rawCode?: string | null): {
   // Support direct 2-letter ISO codes as well
   if (/^[A-Z]{2}$/.test(clean)) {
     return {
+      alpha2: clean.toLowerCase(),
       emoji: alpha2ToFlagEmoji(clean),
       code: clean,
       name: clean,
     }
   }
 
-  return { emoji: '🏳️', code: clean, name: clean }
+  return { alpha2: null, emoji: '🏳️', code: clean, name: clean }
 }
