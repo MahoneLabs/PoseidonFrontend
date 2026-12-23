@@ -23,8 +23,9 @@ import { isCyberCampaignReturn, validateReturnRoute } from './utils/returnRoute'
 type AuthStep = 'entry' | 'login' | 'register' | 'verify' | 'forgot' | 'reset'
 
 const emailSchema = z.string().trim().email('Enter a valid email address.')
-const passwordSchema = z.string().min(8, 'Password must be at least 8 characters.')
-const fullNameSchema = z.string().trim().min(2, 'Enter your full name.')
+const passwordSchema = z.string().min(12, 'Password must be at least 12 characters.')
+const firstNameSchema = z.string().trim().min(1, 'Enter your first name.')
+const lastNameSchema = z.string().trim().min(1, 'Enter your last name.')
 const tokenSchema = z.string().trim().min(4, 'Enter the token from your email.')
 
 function GoogleMark() {
@@ -121,7 +122,8 @@ export function AuthPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const emailId = useId()
-  const nameId = useId()
+  const firstNameId = useId()
+  const lastNameId = useId()
   const passwordId = useId()
   const tokenId = useId()
 
@@ -141,7 +143,8 @@ export function AuthPage() {
   const { resetPasswordMutationAsync, resetPasswordIsPending } = useResetPasswordMutation()
 
   const [step, setStep] = useState<AuthStep>('entry')
-  const [fullName, setFullName] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [token, setToken] = useState('')
@@ -234,9 +237,14 @@ export function AuthPage() {
     setFieldError(null)
     setServerError(null)
 
-    const nameRes = fullNameSchema.safeParse(fullName)
-    if (!nameRes.success) {
-      setFieldError(nameRes.error.issues[0]?.message ?? 'Enter your full name.')
+    const firstRes = firstNameSchema.safeParse(firstName)
+    if (!firstRes.success) {
+      setFieldError(firstRes.error.issues[0]?.message ?? 'Enter your first name.')
+      return
+    }
+    const lastRes = lastNameSchema.safeParse(lastName)
+    if (!lastRes.success) {
+      setFieldError(lastRes.error.issues[0]?.message ?? 'Enter your last name.')
       return
     }
     const emailRes = emailSchema.safeParse(email)
@@ -252,7 +260,7 @@ export function AuthPage() {
 
     try {
       await registerMutationAsync({
-        full_name: nameRes.data,
+        full_name: `${firstRes.data} ${lastRes.data}`,
         email: emailRes.data,
         password: passRes.data,
       })
@@ -537,22 +545,41 @@ export function AuthPage() {
 
           {step === 'register' && (
             <form onSubmit={handleRegister} noValidate className="mt-5 space-y-3">
-              <div>
-                <label htmlFor={nameId} className="sr-only">
-                  Full name
-                </label>
-                <input
-                  id={nameId}
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Full name"
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value)
-                    if (fieldError) setFieldError(null)
-                  }}
-                  className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor={firstNameId} className="sr-only">
+                    First name
+                  </label>
+                  <input
+                    id={firstNameId}
+                    type="text"
+                    autoComplete="given-name"
+                    placeholder="First name"
+                    value={firstName}
+                    onChange={(e) => {
+                      setFirstName(e.target.value)
+                      if (fieldError) setFieldError(null)
+                    }}
+                    className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor={lastNameId} className="sr-only">
+                    Last name
+                  </label>
+                  <input
+                    id={lastNameId}
+                    type="text"
+                    autoComplete="family-name"
+                    placeholder="Last name"
+                    value={lastName}
+                    onChange={(e) => {
+                      setLastName(e.target.value)
+                      if (fieldError) setFieldError(null)
+                    }}
+                    className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
+                  />
+                </div>
               </div>
               <div>
                 <label htmlFor={emailId} className="sr-only">
@@ -574,7 +601,7 @@ export function AuthPage() {
               <PasswordField
                 id={passwordId}
                 label="Password"
-                placeholder="Password (8+ characters)"
+                placeholder="Password (12+ characters)"
                 autoComplete="new-password"
                 value={password}
                 onChange={(val) => {
