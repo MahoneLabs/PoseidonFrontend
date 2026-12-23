@@ -43,7 +43,7 @@ const STARTER_PROMPTS = [
   },
 ]
 
-export function WorkspacePage() {
+export function WorkspacePage({ embedded = false }: { embedded?: boolean } = {}) {
   const sidebarOpen = useWorkspaceStore((s) => s.sidebarOpen)
   const toggleSidebar = useWorkspaceStore((s) => s.toggleSidebar)
   const setSidebarOpen = useWorkspaceStore((s) => s.setSidebarOpen)
@@ -250,7 +250,11 @@ export function WorkspacePage() {
   }
 
   return (
-    <div className="fixed inset-0 flex w-full overflow-hidden overscroll-none bg-[var(--blue-50)] text-[var(--ink-900)]">
+    <div
+      className={`${
+        embedded ? 'relative h-full' : 'fixed inset-0'
+      } flex w-full overflow-hidden overscroll-none bg-[var(--blue-50)] text-[var(--ink-900)]`}
+    >
       {/* Mobile-only subtle tap-to-close scrim when sidebar is expanded (no blur) */}
       {sidebarOpen && (
         <div

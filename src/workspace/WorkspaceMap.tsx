@@ -18,7 +18,7 @@ import { exportReplayVideo } from '../lib/replayVideoExporter'
 import { showPoseidonToast } from '../utils/toast'
 import type { FlaggedEventDto, VesselDto } from '../services/types'
 import { UseGetMapPlacesQuery, UseGetMapZonesQuery } from '../services/queries/map'
-import { UseRefreshMapLayersMutation } from '../services/mutations/map'
+import { useMapSentinelMutation, UseRefreshMapLayersMutation } from '../services/mutations/map'
 import { useWorkspaceStore } from '../state/useWorkspaceStore'
 
 interface WorkspaceMapProps {
@@ -252,6 +252,8 @@ export function WorkspaceMap({
   const { mapZonesData } = UseGetMapZonesQuery(true)
   const { mapPlacesData } = UseGetMapPlacesQuery(true)
   const { refreshMapLayersMutation, refreshMapLayersIsPending } = UseRefreshMapLayersMutation()
+  const { sentinelMutationAsync, sentinelData, sentinelIsPending } = useMapSentinelMutation()
+  const [sentinelEnabled, setSentinelEnabled] = useState(false)
 
   // Reset vessel isolation when query events change
   useEffect(() => {
@@ -1244,6 +1246,37 @@ export function WorkspaceMap({
                 Ports
               </button>
 
+              <button
+                type="button"
+                disabled={sentinelIsPending}
+                onClick={() => {
+                  const next = !sentinelEnabled
+                  setSentinelEnabled(next)
+                  if (next) {
+                    const bounds = mapRef.current?.getBounds() ?? NIGERIA_EEZ_BOUNDS
+                    void sentinelMutationAsync({
+                      payload: {
+                        weather: false,
+                        west: Number(bounds.getWest().toFixed(4)),
+                        south: Number(bounds.getSouth().toFixed(4)),
+                        east: Number(bounds.getEast().toFixed(4)),
+                        north: Number(bounds.getNorth().toFixed(4)),
+                      },
+                    }).catch(() => {
+                      // Toast handled by useMapSentinelMutation
+                    })
+                  }
+                }}
+                title="Search Copernicus Sentinel scenes for the current map view (research preview)"
+                className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
+                  sentinelEnabled
+                    ? 'border-[var(--navy-900)] bg-[var(--navy-900)] text-[var(--white)]'
+                    : 'border-[var(--blue-200)] bg-[var(--white)] text-[var(--ink-600)] hover:bg-[var(--blue-50)]'
+                }`}
+              >
+                {sentinelIsPending ? 'Searching…' : 'Sentinel'}
+              </button>
+
               {displayedEvents.length > 0 && (
                 <button
                   type="button"
@@ -1686,6 +1719,44 @@ export function WorkspaceMap({
               <p className="mt-1.5 break-words font-mono text-[11px] text-[var(--ink-500)]">
                 {selectedEvent.rule.citation}
               </p>
+            </div>
+
+            {/* Layer Provenance, Bounded AIS Estimate & Sentinel Research */}
+            <div className="space-y-2 rounded-[10px] border border-[var(--blue-200)] bg-[var(--blue-50)]/60 p-3 text-[11.5px]">
+              <p className="font-bold uppercase tracking-[0.08em] text-[var(--navy-700)]">
+                Provenance &amp; Research
+              </p>
+              <p className="text-[var(--ink-600)]">
+                <strong className="text-[var(--navy-900)]">AIS report:</strong> Reported vessel
+                coordinates and UTC times from Global Fishing Watch.
+              </p>
+              <p className="text-[var(--ink-600)]">
+                <strong className="text-[var(--navy-900)]">Estimated area:</strong>{' '}
+                {selectedGapDistanceNm !== null &&
+                typeof selectedEvent.durationHours === 'number' &&
+                selectedEvent.durationHours > 0 &&
+                selectedGapDistanceNm / selectedEvent.durationHours <= 25
+                  ? `Reachable within ${formatNm(selectedEvent.durationHours * 14)} at 14 kn assumption (not an exact route).`
+                  : 'No estimate'}
+              </p>
+              {sentinelEnabled && (
+                <div className="border-t border-[var(--blue-200)] pt-2 text-[var(--ink-600)]">
+                  <strong className="text-[var(--navy-900)]">Satellite (Sentinel):</strong>{' '}
+                  {sentinelIsPending ? (
+                    'Searching Copernicus catalogue…'
+                  ) : sentinelData?.data?.scenes && sentinelData.data.scenes.length > 0 ? (
+                    <span>
+                      {sentinelData.data.scenes[0].sensor || 'Sentinel'} &middot;{' '}
+                      {sentinelData.data.scenes[0].capturedAtUtc
+                        ? formatUtcTimestamp(sentinelData.data.scenes[0].capturedAtUtc)
+                        : 'Archived scene'}{' '}
+                      (historical scene, not live; imagery alone cannot identify a vessel).
+                    </span>
+                  ) : (
+                    'No matching image'
+                  )}
+                </div>
+              )}
             </div>
           </div>
         ) : (

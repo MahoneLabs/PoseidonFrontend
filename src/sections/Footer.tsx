@@ -110,7 +110,7 @@ export function Footer() {
                 </li>
                 <li>
                   <Link
-                    to="/app"
+                    to="/login"
                     className="transition-colors hover:text-[var(--white)]"
                   >
                     Get started

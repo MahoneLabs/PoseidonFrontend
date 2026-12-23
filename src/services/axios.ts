@@ -69,12 +69,13 @@ const isBlob = (data: unknown): data is Blob => {
   return typeof Blob !== 'undefined' && data instanceof Blob
 }
 
-// Open-access request helper (Poseidon web app requires no authentication)
+// Open-access request helper (Poseidon Marine open-access endpoints)
 export const unauthorizedRequest = async <T, K>(
   method: 'POST' | 'GET' | 'PUT' | 'DELETE' | 'PATCH',
   url: string,
   data?: T,
   signal?: AbortSignal,
+  withCredentials = false,
 ): Promise<K> => {
   const isForm = isFormData(data)
   const isRawBlob = isBlob(data)
@@ -95,12 +96,19 @@ export const unauthorizedRequest = async <T, K>(
     data: method === 'GET' ? undefined : data,
     signal,
     headers,
+    withCredentials,
   }
 
   const response = (await instance.request(config)) as K
   return response
 }
 
-export const authorizedRequest = unauthorizedRequest
+// Credentialed request helper (sends HTTP-only session cookies for /api/v1/auth/*)
+export const authorizedRequest = async <T, K>(
+  method: 'POST' | 'GET' | 'PUT' | 'DELETE' | 'PATCH',
+  url: string,
+  data?: T,
+  signal?: AbortSignal,
+): Promise<K> => unauthorizedRequest<T, K>(method, url, data, signal, true)
 
 export default instance

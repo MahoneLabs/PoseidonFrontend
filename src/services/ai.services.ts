@@ -1,4 +1,4 @@
-import { unauthorizedRequest } from './axios'
+import { authorizedRequest, unauthorizedRequest } from './axios'
 import {
   askAnswerDataSchema,
   briefingDataSchema,
@@ -9,14 +9,22 @@ import {
   type AskPayload,
   type BriefingData,
   type CreateBriefingPayload,
+  type GeneralChatPayload,
+  type GeneralChatResponseData,
   type TranscribeData,
+  type VoiceSessionResponseData,
 } from './types'
 
 export class AiService {
   static ask = '/api/ask'
+  static chat = '/api/v1/chat'
   static answerEvents = (answerId: string) => `/api/answers/${encodeURIComponent(answerId)}/events`
   static briefings = '/api/briefings'
   static transcribe = '/api/transcribe'
+  static voiceSession = (domain: string) =>
+    `/api/voice/session/${encodeURIComponent(domain)}`
+  static voiceLivekit = (domain: string) =>
+    `/api/voice/livekit/${encodeURIComponent(domain)}`
 
   async askService(payload: AskPayload, signal?: AbortSignal) {
     try {
@@ -91,6 +99,50 @@ export class AiService {
       return res
     } catch (error: unknown) {
       console.error('Error in transcribeService:', error)
+      throw error
+    }
+  }
+
+  async chatService(payload: GeneralChatPayload, signal?: AbortSignal) {
+    try {
+      return await authorizedRequest<
+        GeneralChatPayload,
+        APISuccessResponse<GeneralChatResponseData>
+      >('POST', AiService.chat, payload, signal)
+    } catch (error: unknown) {
+      console.error('Error in chatService:', error)
+      throw error
+    }
+  }
+
+  async createVoiceSessionService(
+    domain: string,
+    payload: Record<string, unknown> = {},
+    signal?: AbortSignal,
+  ) {
+    try {
+      return await authorizedRequest<
+        Record<string, unknown>,
+        APISuccessResponse<VoiceSessionResponseData>
+      >('POST', AiService.voiceSession(domain), payload, signal)
+    } catch (error: unknown) {
+      console.error('Error in createVoiceSessionService:', error)
+      throw error
+    }
+  }
+
+  async createVoiceLivekitService(
+    domain: string,
+    payload: Record<string, unknown> = {},
+    signal?: AbortSignal,
+  ) {
+    try {
+      return await authorizedRequest<
+        Record<string, unknown>,
+        APISuccessResponse<VoiceSessionResponseData>
+      >('POST', AiService.voiceLivekit(domain), payload, signal)
+    } catch (error: unknown) {
+      console.error('Error in createVoiceLivekitService:', error)
       throw error
     }
   }

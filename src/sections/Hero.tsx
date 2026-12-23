@@ -134,7 +134,7 @@ export function Hero() {
           <MagneticButton className="w-full sm:w-auto">
             <button
               type="button"
-              onClick={() => navigate('/app')}
+              onClick={() => navigate('/login')}
               className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--blue-600)] px-7 py-3.5 text-[15px] font-semibold text-[var(--white)] shadow-[var(--shadow-float)] transition-all duration-200 hover:bg-[var(--navy-700)] sm:w-auto"
             >
               Get started

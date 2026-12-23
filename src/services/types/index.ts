@@ -338,3 +338,275 @@ export const briefingDataSchema = z.object({
   limitations: z.array(z.string()).default([]),
   generatedBy: z.string().optional(),
 })
+
+// ── Auth (/api/v1/auth/*) ─────────────────────────────────────────────────────
+export interface RegisterPayload {
+  full_name: string
+  email: string
+  password: string
+}
+
+export interface EmailVerifyPayload {
+  token: string
+  password: string
+}
+
+export interface ResetPasswordPayload {
+  token: string
+  password: string
+}
+
+export interface EmailResendPayload {
+  email: string
+}
+
+export interface ForgotPasswordPayload {
+  email: string
+}
+
+export interface LoginPayload {
+  email: string
+  password: string
+}
+
+export interface ChangePasswordPayload {
+  current_password: string
+  new_password: string
+}
+
+export interface AuthUserDto {
+  id: string
+  full_name: string
+  email: string
+  email_verified?: boolean
+  plan?: string
+  provider?: 'google' | 'apple' | 'email'
+  tour_completed?: boolean
+  entitlements?: {
+    general?: boolean
+    marine?: boolean
+    cyberPreview?: boolean
+    airspace?: boolean
+  }
+}
+
+export interface AuthSessionItemDto {
+  id: string
+  created_at?: string
+  expires_at?: string
+  user_agent?: string | null
+  ip_address?: string | null
+  current?: boolean
+}
+
+export interface GoogleLoginStartData {
+  authorization_url?: string
+  url?: string
+}
+
+export interface WaitlistPayload {
+  plan: string
+}
+
+export interface WaitlistResponseData {
+  plan: string
+  saved: boolean
+  alreadyJoined?: boolean
+}
+
+export interface TourCompletionPayload {
+  completed: boolean
+  selectedDomain?: string
+}
+
+// ── General Ask Poseidon & Intelligent Routing (POST /api/v1/chat) ─────────────
+export type RoutedDomain = 'general' | 'marine' | 'cyber' | 'airspace'
+
+export interface GeneralChatPayload {
+  message: string
+  conversationId?: string
+  previousAnswerId?: string
+}
+
+export interface GeneralChatCitationDto {
+  id: string
+  label: string
+  source: string
+  timestampUtc?: string
+}
+
+export interface GeneralChatProgressDto {
+  step: string
+  label: string
+  status: 'running' | 'done' | 'error' | string
+}
+
+export interface GeneralChatResponseData {
+  id: string
+  conversationId: string
+  routedDomain: RoutedDomain
+  routingReason?: string
+  accessStatus?: 'allowed' | 'restricted' | 'locked' | string
+  summary: string
+  citations?: GeneralChatCitationDto[]
+  limitations?: string[]
+  progress?: GeneralChatProgressDto[]
+  suggestedAction?: {
+    label: string
+    domain: RoutedDomain
+    path: string
+  } | null
+  createdAt?: string
+  model?: string
+}
+
+// ── Poseidon Cyber (/skills/cyber*) ───────────────────────────────────────────
+export type CyberWorkflowId =
+  | 'website-vulnerability'
+  | 'breach-exposure'
+  | 'website-compromise'
+  | 'scam-fraud'
+  | 'recovery'
+
+export interface CyberSkillFieldDto {
+  name: string
+  label: string
+  type: 'url' | 'email' | 'text' | 'textarea' | 'file' | 'boolean' | string
+  required?: boolean
+  placeholder?: string
+  helperText?: string
+}
+
+export interface CyberSkillDto {
+  name: string
+  workflowId?: CyberWorkflowId | string
+  title: string
+  description: string
+  requiresConfirmation?: boolean
+  fields: CyberSkillFieldDto[]
+}
+
+export interface CyberPreviewDto {
+  enabled: boolean
+  message?: string
+  workflows?: CyberSkillDto[]
+}
+
+export interface CyberFindingDto {
+  id: string
+  title: string
+  severity: 'info' | 'low' | 'medium' | 'high' | 'critical' | 'unknown' | string
+  status: 'finding' | 'no_finding' | 'not_tested' | 'not_observable' | string
+  evidence: string
+  confidence?: string
+  remediation?: string
+}
+
+export interface CyberTimelineItemDto {
+  timestampUtc: string
+  event: string
+  source?: string
+}
+
+export interface CyberCheckResultData {
+  id: string
+  skillName: string
+  status: 'completed' | 'partial' | 'unavailable' | 'failed' | string
+  targetSummary: string
+  checksPerformed: string[]
+  findings: CyberFindingDto[]
+  riskIndicator?: {
+    label: string
+    explanation: string
+  } | null
+  extractedIdentifiers?: {
+    urls?: string[]
+    emails?: string[]
+    phones?: string[]
+  } | null
+  timeline?: CyberTimelineItemDto[]
+  source: string
+  timestampUtc: string
+  limitations: string[]
+  nextSteps: string[]
+}
+
+export type CyberAssistPayload = Record<string, unknown>
+
+export interface CyberObservationPayload {
+  id: string
+  at: number
+  login: boolean
+  automated_signal: boolean
+  new_device: boolean
+  session_changed: boolean
+  unusual_location: boolean
+  failures: number
+  challenged: boolean
+}
+
+export interface CyberOpsEventPayload {
+  id: string
+  subject: string
+  at: number
+  kind: string
+  action: string
+}
+
+export interface CyberIncidentDto {
+  event_id: string
+  subject?: string
+  kind?: string
+  severity?: string
+  status?: string
+  created_at?: string
+  summary?: string
+}
+
+export interface CyberRevokeIncidentPayload {
+  confirm: 'REVOKE_SESSIONS'
+  subject: string
+}
+
+// ── Shared Conversational Voice (/api/voice/*) ────────────────────────────────
+export interface VoiceSessionResponseData {
+  sessionId?: string
+  domain: string
+  status?: string
+  token?: string
+  url?: string
+  room?: string
+}
+
+// ── Marine Satellite Imagery (/api/map/sentinel*) ─────────────────────────────
+export interface MapSentinelPayload {
+  weather: boolean
+  west: number
+  south: number
+  east: number
+  north: number
+}
+
+export interface MapSentinelPortPayload {
+  port: string
+  weather: string
+}
+
+export interface SentinelSceneDto {
+  id?: string
+  sensor?: string
+  collection?: string
+  capturedAtUtc?: string
+  cloudCoverPct?: number | null
+  resolutionMeters?: number | null
+  licence?: string
+  credit?: string
+  previewUrl?: string | null
+  bbox?: [number, number, number, number]
+}
+
+export interface MapSentinelResponseData {
+  scenes?: SentinelSceneDto[]
+  weather?: unknown
+  message?: string
+}

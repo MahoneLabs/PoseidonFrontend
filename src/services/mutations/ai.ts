@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { aiService } from '../index'
 import { AI_QUERY_KEYS } from '../queries/ai'
-import type { AskPayload, CreateBriefingPayload } from '../types'
+import type { AskPayload, CreateBriefingPayload, GeneralChatPayload } from '../types'
 import { getApiErrorMessage } from '../utils'
 import { showPoseidonToast } from '../../utils/toast'
 
@@ -98,5 +98,96 @@ export const UseTranscribeMutation = () => {
     transcribeData,
     transcribeError,
     resetTranscribe,
+  }
+}
+
+// ── General Ask Poseidon & Domain Routing (POST /api/v1/chat) ─────────────────
+export const useGeneralChatMutation = () => {
+  const {
+    isPending: generalChatIsPending,
+    mutate: generalChatMutation,
+    mutateAsync: generalChatMutationAsync,
+    data: generalChatData,
+    error: generalChatError,
+    reset: resetGeneralChat,
+  } = useMutation({
+    mutationFn: async ({
+      payload,
+      signal,
+    }: {
+      payload: GeneralChatPayload
+      signal?: AbortSignal
+    }) => await aiService.chatService(payload, signal),
+  })
+
+  return {
+    generalChatIsPending,
+    generalChatMutation,
+    generalChatMutationAsync,
+    generalChatData,
+    generalChatError,
+    resetGeneralChat,
+  }
+}
+
+// ── Start Shared Voice Session (POST /api/voice/session/{domain}) ─────────────
+export const useVoiceSessionMutation = () => {
+  const {
+    isPending: voiceSessionIsPending,
+    mutate: voiceSessionMutation,
+    mutateAsync: voiceSessionMutationAsync,
+    data: voiceSessionData,
+    error: voiceSessionError,
+    reset: resetVoiceSession,
+  } = useMutation({
+    mutationFn: async ({
+      domain,
+      payload,
+      signal,
+    }: {
+      domain: string
+      payload?: Record<string, unknown>
+      signal?: AbortSignal
+    }) => await aiService.createVoiceSessionService(domain, payload, signal),
+  })
+
+  return {
+    voiceSessionIsPending,
+    voiceSessionMutation,
+    voiceSessionMutationAsync,
+    voiceSessionData,
+    voiceSessionError,
+    resetVoiceSession,
+  }
+}
+
+// ── Start LiveKit Voice Session (POST /api/voice/livekit/{domain}) ────────────
+export const useVoiceLivekitMutation = () => {
+  const {
+    isPending: voiceLivekitIsPending,
+    mutate: voiceLivekitMutation,
+    mutateAsync: voiceLivekitMutationAsync,
+    data: voiceLivekitData,
+    error: voiceLivekitError,
+    reset: resetVoiceLivekit,
+  } = useMutation({
+    mutationFn: async ({
+      domain,
+      payload,
+      signal,
+    }: {
+      domain: string
+      payload?: Record<string, unknown>
+      signal?: AbortSignal
+    }) => await aiService.createVoiceLivekitService(domain, payload, signal),
+  })
+
+  return {
+    voiceLivekitIsPending,
+    voiceLivekitMutation,
+    voiceLivekitMutationAsync,
+    voiceLivekitData,
+    voiceLivekitError,
+    resetVoiceLivekit,
   }
 }
