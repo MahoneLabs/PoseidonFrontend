@@ -58,6 +58,60 @@ function AppleMark() {
   )
 }
 
+interface PasswordFieldProps {
+  id: string
+  label: string
+  placeholder: string
+  autoComplete: string
+  value: string
+  onChange: (value: string) => void
+  showPassword: boolean
+  onToggleShow: () => void
+  hasError?: boolean
+}
+
+function PasswordField({
+  id,
+  label,
+  placeholder,
+  autoComplete,
+  value,
+  onChange,
+  showPassword,
+  onToggleShow,
+  hasError,
+}: PasswordFieldProps) {
+  return (
+    <div>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={showPassword ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          aria-required="true"
+          aria-invalid={hasError}
+          className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 py-2.5 pl-3.5 pr-10 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={onToggleShow}
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          aria-pressed={showPassword}
+          className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--ink-500)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--navy-900)]"
+        >
+          <Icon icon={showPassword ? ICONS.eyeOff : ICONS.eye} width={16} height={16} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /**
  * Shared Poseidon Authentication Screen (Phase 2).
  * Matches the centered card layout over `src/assets/images/bgImage.png`
@@ -91,6 +145,7 @@ export function AuthPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [token, setToken] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [fieldError, setFieldError] = useState<string | null>(null)
   const [serverError, setServerError] = useState<string | null>(null)
 
@@ -413,30 +468,25 @@ export function AuthPage() {
 
           {step === 'login' && (
             <form onSubmit={handleLogin} noValidate className="mt-5 space-y-3">
-              <div>
-                <label htmlFor={passwordId} className="sr-only">
-                  Password
-                </label>
-                <input
-                  id={passwordId}
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    if (fieldError) setFieldError(null)
-                  }}
-                  aria-required="true"
-                  aria-invalid={Boolean(fieldError)}
-                  className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
-                />
-                {fieldError && (
-                  <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
-                    {fieldError}
-                  </p>
-                )}
-              </div>
+              <PasswordField
+                id={passwordId}
+                label="Password"
+                placeholder="Password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(val) => {
+                  setPassword(val)
+                  if (fieldError) setFieldError(null)
+                }}
+                showPassword={showPassword}
+                onToggleShow={() => setShowPassword((v) => !v)}
+                hasError={Boolean(fieldError)}
+              />
+              {fieldError && (
+                <p role="alert" className="-mt-1 text-[12px] text-[var(--danger)]">
+                  {fieldError}
+                </p>
+              )}
 
               <button
                 type="submit"
@@ -521,23 +571,20 @@ export function AuthPage() {
                   className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
                 />
               </div>
-              <div>
-                <label htmlFor={passwordId} className="sr-only">
-                  Password
-                </label>
-                <input
-                  id={passwordId}
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Password (8+ characters)"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    if (fieldError) setFieldError(null)
-                  }}
-                  className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
-                />
-              </div>
+              <PasswordField
+                id={passwordId}
+                label="Password"
+                placeholder="Password (8+ characters)"
+                autoComplete="new-password"
+                value={password}
+                onChange={(val) => {
+                  setPassword(val)
+                  if (fieldError) setFieldError(null)
+                }}
+                showPassword={showPassword}
+                onToggleShow={() => setShowPassword((v) => !v)}
+                hasError={Boolean(fieldError)}
+              />
               {fieldError && (
                 <p role="alert" className="text-[12px] text-[var(--danger)]">
                   {fieldError}
@@ -584,23 +631,20 @@ export function AuthPage() {
                   className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
                 />
               </div>
-              <div>
-                <label htmlFor={passwordId} className="sr-only">
-                  Password
-                </label>
-                <input
-                  id={passwordId}
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Confirm your password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    if (fieldError) setFieldError(null)
-                  }}
-                  className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
-                />
-              </div>
+              <PasswordField
+                id={passwordId}
+                label="Confirm your password"
+                placeholder="Confirm your password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(val) => {
+                  setPassword(val)
+                  if (fieldError) setFieldError(null)
+                }}
+                showPassword={showPassword}
+                onToggleShow={() => setShowPassword((v) => !v)}
+                hasError={Boolean(fieldError)}
+              />
               {fieldError && (
                 <p role="alert" className="text-[12px] text-[var(--danger)]">
                   {fieldError}
@@ -696,23 +740,20 @@ export function AuthPage() {
                   className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
                 />
               </div>
-              <div>
-                <label htmlFor={passwordId} className="sr-only">
-                  New password
-                </label>
-                <input
-                  id={passwordId}
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="New password (8+ characters)"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    if (fieldError) setFieldError(null)
-                  }}
-                  className="w-full rounded-[12px] border border-[var(--blue-200)] bg-[var(--blue-50)]/50 px-3.5 py-2.5 text-[14px] text-[var(--ink-900)] placeholder:text-[var(--ink-500)] focus:border-[var(--blue-600)] focus:bg-[var(--white)] focus:outline-none"
-                />
-              </div>
+              <PasswordField
+                id={passwordId}
+                label="New password"
+                placeholder="New password (8+ characters)"
+                autoComplete="new-password"
+                value={password}
+                onChange={(val) => {
+                  setPassword(val)
+                  if (fieldError) setFieldError(null)
+                }}
+                showPassword={showPassword}
+                onToggleShow={() => setShowPassword((v) => !v)}
+                hasError={Boolean(fieldError)}
+              />
               {fieldError && (
                 <p role="alert" className="text-[12px] text-[var(--danger)]">
                   {fieldError}
